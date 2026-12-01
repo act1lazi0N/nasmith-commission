@@ -596,6 +596,121 @@ a {
     text-align: right;
 }
 
+.auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 3vw, 36px);
+    max-width: 980px;
+    margin-inline: auto;
+}
+
+.account-card {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 40px);
+}
+
+.account-card-narrow {
+    max-width: 620px;
+    margin-inline: auto;
+}
+
+.account-card h1 {
+    color: var(--color-text);
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    letter-spacing: -.04em;
+}
+
+.auth-description, .account-links {
+    margin-top: 12px;
+    color: var(--color-muted);
+}
+
+.account-fields {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.account-fields label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.field-hint {
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: .875rem;
+}
+
+.auth-message, .auth-success {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: .875rem;
+}
+
+.auth-message {
+    background: #fff1f3;
+    color: #8b2c43;
+}
+
+.auth-success {
+    margin-top: 16px;
+    background: #e5f3ec;
+    color: #24634e;
+}
+
+.auth-message:empty, .auth-success:empty {
+    display: none;
+}
+
+.account-heading, .account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.account-heading {
+    justify-content: space-between;
+}
+
+.account-card > .account-actions {
+    margin-top: 24px;
+}
+
+.account-role {
+    border-radius: 20px;
+    padding: 4px 12px;
+    background: var(--color-tint);
+    color: var(--color-primary);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.auth-art {
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.auth-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.auth-art figcaption {
+    padding: 8px 16px;
+    color: var(--color-muted);
+    font-size: .875rem;
+}
+
 @media (max-width: 1000px) {
     .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -607,7 +722,7 @@ a {
         width: calc(100% - 32px);
     }
 
-    .admin-layout, .catalog-layout, .detail-layout, .package-grid {
+    .admin-layout, .auth-layout, .catalog-layout, .detail-layout, .package-grid {
         grid-template-columns: 1fr;
         gap: 16px;
     }
