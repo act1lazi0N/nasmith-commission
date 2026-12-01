@@ -1,0 +1,27 @@
+<%@ Master Language="C#" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link runat="server" rel="stylesheet" href="~/Content/site.css" />
+</head>
+<body>
+    <form id="form_chinh" runat="server">
+        <asp:ScriptManager ID="scr_trang" runat="server" />
+        <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+        <header class="site-header">
+            <div class="container site-header-inner">
+                <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
+                <nav class="site-nav" aria-label="Điều hướng chính">
+                    <a runat="server" href="~/Default.aspx" aria-current="page">Trang chủ</a>
+                </nav>
+            </div>
+        </header>
+        <main id="noi-dung" class="container page-main" tabindex="-1">
+            <asp:ContentPlaceHolder ID="NoiDung" runat="server" />
+        </main>
+    </form>
+</body>
+</html>

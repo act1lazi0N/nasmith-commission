@@ -1,0 +1,20 @@
+.vs/
+*.suo
+*.user
+*.userosscache
+.artifacts/
+packages/
+src/NaSmith.Web/obj/
+src/NaSmith.Web/Bin/*.pdb
+src/NaSmith.Web/Bin/*.xml
+src/NaSmith.Web/ConnectionStrings.config
+src/NaSmith.Web/App_Data/
+*.mdf
+*.ldf
+*.bak
+.env
+.env.*
+*.log
+
+# Track development plans deliberately with git add -f on develop.
+/docs/plans/

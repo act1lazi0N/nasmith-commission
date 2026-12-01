@@ -1,0 +1,28 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "NaSmith.Web", "src\NaSmith.Web\", "{5ECC6A71-A7AD-45F1-821F-6D659A5CC402}"
+	ProjectSection(WebsiteProperties) = preProject
+		UseIISExpress = "true"
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.8"
+		Debug.AspNetCompiler.VirtualPath = "/CommissionNaSmith"
+		Debug.AspNetCompiler.PhysicalPath = "src\NaSmith.Web\"
+		Debug.AspNetCompiler.TargetPath = ".artifacts\precompiled\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		VWDPort = "8088"
+		SlnRelativePath = "src\NaSmith.Web\"
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5ECC6A71-A7AD-45F1-821F-6D659A5CC402}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5ECC6A71-A7AD-45F1-821F-6D659A5CC402}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+EndGlobal
