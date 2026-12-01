@@ -1,6 +1,6 @@
 # Kế hoạch xây dựng CommissionNaSmith
 
-Website bán tranh vẽ commission của họa sĩ NaSmith. Kiến trúc và cách chạy tham chiếu PetDream tại commit `e679995` trên `staging`. Bộ bài mẫu LTWEB đính kèm minh họa cách viết biểu mẫu, xử lý postback và lấy dữ liệu trong Web Forms (mục 1.3). Sáu ảnh Luna Art là tham chiếu thiết kế giao diện khách (mục 1.4). Tiêu chí nghiệm thu nằm ở mục 0.
+Website bán tranh vẽ commission của họa sĩ NaSmith. Kiến trúc và cách chạy tham chiếu PetDream tại commit `e679995` trên `staging`. Bộ bài mẫu LTWEB đính kèm minh họa cách viết biểu mẫu, xử lý postback và lấy dữ liệu trong Web Forms (mục 1.3). Ảnh Luna Art và AgentQL là tham chiếu thiết kế giao diện khách (mục 1.4). Tiêu chí nghiệm thu nằm ở mục 0.
 
 NaSmith nạp database bằng `nap-database.cmd`, sau đó mở solution trong Visual Studio và chọn **View in Browser**.
 
@@ -108,9 +108,9 @@ Các đường dẫn dưới đây tính từ thư mục con `LTWEB/` chứa `Ad
 
 `SqlDataAccess.dll` (assembly `1.0.0.0`) là thư viện DAO của bài mẫu. `FreeTextBox.dll` (assembly `3.1.6.34851`) phục vụ trình soạn thảo tin tức. `Admin/Bin` của mẫu còn có `App_Licenses.dll` đi cùng `licenses.licx`. Phần phụ thuộc thêm vào `Bin` của NaSmith bám theo bảng ở mục 1.1.
 
-### 1.4 Phong cách giao diện NaSmith từ mẫu Luna Art
+### 1.4 Phong cách giao diện sáng của NaSmith
 
-Sáu ảnh có chung nền lavender nhạt, tiêu đề và nút chính màu tím, thẻ sáng bo góc và nhiều khoảng trắng. Tranh là điểm nhìn đầu tiên ở Gallery và trang tài khoản. NaSmith phát triển hướng này với sắc tím mận, chữ thương hiệu **NaSmith** và tranh của họa sĩ. Tranh dùng để seed demo cần có quyền sử dụng và được ghi nguồn khi có yêu cầu.
+Sáu ảnh Luna Art gợi ý sắc tím, khoảng trắng và cách đặt tranh làm trọng tâm của Gallery. Ảnh AgentQL gợi ý thứ tự đọc cho trang chủ gồm tiêu đề ở giữa, mô tả ngắn, cụm nút và phần trình diễn ngay bên dưới. NaSmith dùng bố cục này trên nền trắng với tím mận làm điểm nhấn và dải tranh commission mang nhận diện riêng. Ảnh demo lấy từ nguồn có giấy phép và hiển thị ghi công.
 
 | Ảnh tham chiếu | Cách áp dụng cho NaSmith |
 | --- | --- |
@@ -123,11 +123,18 @@ Sáu ảnh có chung nền lavender nhạt, tiêu đề và nút chính màu tí
 
 Các ảnh minh họa cách trình bày. Giá và phụ phí lấy từ dữ liệu gói. Tỷ lệ cọc, lượt sửa, thời gian và điều khoản hiển thị theo nghiệp vụ NaSmith ở mục 2 và mục 7.
 
-**Quy ước giao diện cho F00**
+**Điều chỉnh giao diện sau F01**
+
+- Trang chủ mở bằng tiêu đề ở giữa, một phần mô tả ngắn và trạng thái nhận commission từ LocalDB. Nút tím **Xem bảng giá** mở danh sách gói. Nút **Xem tranh mẫu** đưa đến dải ảnh khi có dữ liệu.
+- Đưa **Ảnh mẫu mới** ngay dưới phần mở đầu. Trên desktop, tối đa ba tranh đặt trong các khung trắng, khung giữa rộng hơn khi có đủ ba tranh. Mỗi khung dẫn đến gói tương ứng và hiển thị ghi công. Trên điện thoại, dải ảnh xuống một cột theo thứ tự đọc. Sau dải ảnh là danh mục và gói nổi bật.
+- Bảng giá và chi tiết gói dùng cùng nền trắng, viền nhẹ, giá và liên kết màu tím. Bảng giá giữ bộ lọc cạnh lưới trên desktop và phần lọc có thể thu gọn trên điện thoại. Trang chi tiết có đường dẫn về danh mục, khung ảnh toàn cảnh và vùng giá, slot, phụ phí dễ đọc.
+- Phạm vi triển khai lần này gồm Master Page khách, trang chủ, bảng giá và chi tiết gói. Giao diện dùng lại ảnh, dữ liệu và các tuyến từ F01.
+
+**Quy ước giao diện dùng chung**
 
 | Thành phần | Giá trị đề xuất |
 | --- | --- |
-| Màu nền và bề mặt | Nền trang `#F7F3FA`, thẻ `#FFFFFF`, nền phụ `#EEE6F9`. |
+| Màu nền và bề mặt | Nền trang và thẻ `#FFFFFF`, nền phụ `#F8F5FF`, viền `#E5DFEF`. Dùng sắc lavender nhẹ quanh dải tranh và các vùng cần phân tách. |
 | Chữ và thao tác | Chữ chính `#231D31`, chữ phụ `#5D536C`, nút chính nền `#6741B6` chữ trắng, nút phụ viền tím. Điều hướng dùng chữ và gạch dưới để đánh dấu trang hiện tại. |
 | Form và thẻ | `Segoe UI`, `system-ui`, `sans-serif`. Cỡ chữ nội dung 16 px, khoảng cách theo bội số 4 px, góc ô nhập 12 px, góc thẻ 18 px. Ô nhập có viền `#8C809E`, nhãn và chỉ báo focus nhìn rõ khi dùng bàn phím. |
 | Ảnh và trạng thái | Thẻ giữ tỉ lệ khung ảnh ổn định, trang chi tiết hiển thị toàn khung tranh. Trạng thái mở, hết slot, lỗi và tiến độ có nhãn chữ đi kèm màu. Ảnh minh họa dùng văn bản thay thế phù hợp với nội dung. |
@@ -272,7 +279,7 @@ Thứ tự ưu tiên theo điểm (mục 0): F00–F08 lấy đủ 10 điểm; F
 2. Chạy `nap-database.cmd` lần hai: không lỗi, không trùng seed, đơn đã có giữ nguyên.
 3. Đi hết **từng dòng của bảng mục 0** theo `docs/demo-acceptance.md`: 5 trang/module khách, đăng nhập, phân quyền, 5 module quản trị × 4 thao tác, bố cục và màu sắc. Kiểm tra ở 390, 768 và 1440 px. Không dòng nào trống dữ liệu.
 4. Bảo mật: khách A không tải được file hay ảnh tham chiếu của khách B; staff không vào trang tài khoản; file bàn giao không tải được trước khi thanh toán đủ; POST thiếu CSRF bị 403.
-5. Giao diện theo mục 1.4. Kiểm tra bộ lọc và lưới gói, giá và điều khoản, form tài khoản và đặt tranh ở cả ba kích thước. Đi qua điều hướng và biểu mẫu bằng bàn phím. Kiểm tra thông báo khi lọc ra danh sách trống, gói hết slot hoặc gửi form thiếu dữ liệu.
+5. Giao diện theo mục 1.4. Kiểm tra nền trắng, điểm nhấn tím, hai nút trang chủ, các liên kết từ tranh sang gói, bộ lọc và lưới gói ở 390, 768 và 1440 px. Kiểm tra ghi công ảnh và thao tác bằng bàn phím. Khi các module tương ứng hoàn thành, kiểm tra thêm giá và điều khoản, form tài khoản và đặt tranh, cùng thông báo khi lọc ra danh sách trống, gói hết slot hoặc gửi form thiếu dữ liệu.
 
 ---
 
