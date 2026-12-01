@@ -15,8 +15,6 @@ public partial class TrangChu : TrangCatalog
 
             var anhMoi = duLieu.Tables[3].DefaultView.Cast<DataRowView>()
                 .Where(anh => HienThiGoi.Anh(anh["TenTep"]).Length > 0).ToArray();
-            rpt_banner.DataSource = anhMoi.Take(1);
-            rpt_banner.DataBind();
             pnl_danh_muc.Visible = duLieu.Tables[1].Rows.Count > 0;
             rpt_danh_muc.DataSource = duLieu.Tables[1];
             rpt_danh_muc.DataBind();
@@ -24,6 +22,7 @@ public partial class TrangChu : TrangCatalog
             rpt_noi_bat.DataSource = duLieu.Tables[2];
             rpt_noi_bat.DataBind();
             pnl_moi.Visible = anhMoi.Length > 0;
+            lnk_anh_mau.Visible = pnl_moi.Visible;
             rpt_moi.DataSource = anhMoi;
             rpt_moi.DataBind();
         });

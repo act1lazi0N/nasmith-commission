@@ -14,7 +14,7 @@
                     <div>
                         <asp:Label AssociatedControlID="txt_tu_khoa" runat="server" Text="Tìm gói" />
                         <asp:TextBox ID="txt_tu_khoa" CssClass="field-control" runat="server" MaxLength="100"
-                            placeholder="Tên gói hoặc kiểu tranh" />
+                            placeholder="Tên gói, kiểu tranh" />
                     </div>
                     <div>
                         <asp:Label AssociatedControlID="ddl_danh_muc" runat="server" Text="Danh mục" />

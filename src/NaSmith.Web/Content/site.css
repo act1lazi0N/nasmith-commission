@@ -1,16 +1,16 @@
 :root {
-    --color-page: #f7f3fa;
+    --color-page: #fff;
     --color-surface: #fff;
-    --color-tint: #eee6f9;
+    --color-tint: #f8f5ff;
     --color-text: #231d31;
     --color-muted: #5d536c;
     --color-primary: #6741b6;
     --color-primary-hover: #533395;
-    --color-border: #ddd3e9;
+    --color-border: #e5dfef;
     --color-input-border: #8c809e;
     --radius-input: 12px;
     --radius-card: 18px;
-    --shadow-card: 0 8px 28px rgb(35 29 49 / 8%);
+    --shadow-card: 0 5px 22px rgb(35 29 49 / 6%);
 }
 
 *, *::before, *::after {
@@ -81,6 +81,14 @@ a {
     text-decoration: none;
 }
 
+.site-nav a {
+    color: var(--color-muted);
+}
+
+.site-nav a:hover, .site-nav a[aria-current="page"] {
+    color: var(--color-primary);
+}
+
 .site-nav a:hover, .admin-nav a:hover, nav a[aria-current="page"] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -104,31 +112,43 @@ a {
     padding-block: clamp(24px, 6vw, 72px);
 }
 
+.page-main:has(> .home-intro) {
+    padding-top: clamp(24px, 4vw, 40px);
+}
+
 .home-intro {
     display: grid;
-    align-content: center;
-    min-height: clamp(280px, 42vw, 480px);
-    gap: 24px;
-    padding: clamp(24px, 7vw, 88px);
-    background: linear-gradient(130deg, var(--color-surface) 8%, var(--color-tint) 94%);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    justify-items: center;
+    gap: clamp(12px, 2vw, 16px);
+    padding-block: clamp(8px, 1vw, 12px);
+    text-align: center;
 }
 
 .home-intro h1 {
-    max-width: 14ch;
-    color: var(--color-primary);
-    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-size: clamp(2.75rem, 5.1vw, 4.5rem);
+    line-height: 1.04;
     letter-spacing: -0.055em;
     text-wrap: balance;
 }
 
+.home-intro h1 span {
+    display: block;
+    color: var(--color-primary);
+}
+
 .home-intro p {
-    max-width: 48ch;
+    max-width: 52ch;
     color: var(--color-muted);
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    text-wrap: pretty;
+    font-size: clamp(1rem, 2vw, 1.175rem);
+    text-wrap: balance;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-top: 4px;
 }
 
 .card {
@@ -197,44 +217,60 @@ a {
     overflow-x: auto;
 }
 
-.home-catalog {
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-    align-items: center;
-    align-content: stretch;
-    gap: clamp(24px, 3vw, 48px);
-    padding: clamp(20px, 4vw, 56px);
-}
-
-.hero-copy {
-    display: grid;
-    justify-items: start;
-    gap: 20px;
-}
-
-.hero-art, .detail-art {
+.showcase-card, .detail-art {
     margin: 0;
-    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
 }
 
-.hero-art img, .portfolio-tile img, .package-art img {
+.portfolio-tile img, .package-art img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.hero-art img {
-    aspect-ratio: 5 / 4;
-    object-position: 50% 45%;
-}
-
-.hero-art figcaption, .detail-art figcaption {
+.showcase-card figcaption, .detail-art figcaption {
     padding: 8px 16px;
     color: var(--color-muted);
     font-size: .875rem;
+}
+
+.portfolio-showcase {
+    margin-top: clamp(24px, 3vw, 32px);
+    scroll-margin-top: 16px;
+}
+
+.portfolio-showcase h2 {
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.showcase-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(12px, 1.8vw, 24px);
+    padding: clamp(12px, 2.5vw, 32px);
+    padding-block: clamp(12px, 1.8vw, 24px);
+    background: radial-gradient(ellipse at center, #efe7ff 0, var(--color-tint) 52%, var(--color-page) 83%);
+    border-radius: 24px;
+}
+
+.showcase-card {
+    flex: 1;
+    min-width: 0;
+    max-width: 480px;
+    box-shadow: var(--shadow-card);
+}
+
+.showcase-card:nth-child(2):nth-last-child(2) {
+    flex-grow: 1.35;
+}
+
+.showcase-card:first-child:nth-last-child(3), .showcase-card:last-child:nth-child(3) {
+    margin-top: 24px;
 }
 
 .catalog-section {
@@ -249,7 +285,7 @@ a {
     gap: 8px 16px;
 }
 
-.catalog-section h2, .section-heading h2 {
+.catalog-section h2, .section-heading h2, .portfolio-showcase h2 {
     font-size: clamp(1.5rem, 2.6vw, 2rem);
     letter-spacing: -.025em;
 }
@@ -283,7 +319,7 @@ a {
     font-size: .875rem;
 }
 
-.category-card:hover, .package-card:has(.package-link:hover), .portfolio-tile:hover {
+.category-card:hover, .package-card:has(.package-link:hover), .showcase-card:has(.portfolio-tile:hover) {
     border-color: var(--color-primary);
 }
 
@@ -291,7 +327,7 @@ a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.package-card, .portfolio-tile {
+.package-card {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
@@ -376,11 +412,14 @@ a {
 }
 
 .portfolio-tile {
-    aspect-ratio: 4 / 3;
+    display: block;
+    aspect-ratio: 7 / 5;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
 .portfolio-tile img {
     border-radius: inherit;
+    object-position: center 43%;
 }
 
 .site-footer {
@@ -399,6 +438,8 @@ a {
 
 .catalog-header {
     margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .catalog-header h1, .detail-copy h1 {
@@ -431,6 +472,7 @@ a {
 
 .filter-card {
     padding: 16px;
+    box-shadow: none;
 }
 
 .filter-card summary {
@@ -503,12 +545,17 @@ a {
     gap: 20px;
 }
 
+.detail-copy {
+    padding: clamp(20px, 2.6vw, 32px);
+}
+
 .detail-art img {
     display: block;
     width: 100%;
     max-height: 680px;
     object-fit: contain;
     background: var(--color-tint);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
 .detail-price-row strong {
@@ -560,7 +607,7 @@ a {
         width: calc(100% - 32px);
     }
 
-    .admin-layout, .home-catalog, .catalog-layout, .detail-layout, .package-grid {
+    .admin-layout, .catalog-layout, .detail-layout, .package-grid {
         grid-template-columns: 1fr;
         gap: 16px;
     }
@@ -571,13 +618,20 @@ a {
 
     .site-nav {
         gap: 8px 12px;
+        font-size: .875rem;
     }
 
-    .hero-copy {
-        gap: 12px;
+    .showcase-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
     }
 
-    .hero-art img {
-        aspect-ratio: 4 / 3;
+    .showcase-card {
+        width: 100%;
+    }
+
+    .showcase-card:first-child:nth-last-child(3), .showcase-card:last-child:nth-child(3) {
+        margin-top: 0;
     }
 }
