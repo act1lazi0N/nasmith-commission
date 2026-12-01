@@ -1,4 +1,4 @@
-<%@ Master Language="C#" %>
+<%@ Master Language="C#" CodeFile="Site.master.cs" Inherits="KhungKhach" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head runat="server">
@@ -15,13 +15,23 @@
             <div class="container site-header-inner">
                 <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
                 <nav class="site-nav" aria-label="Điều hướng chính">
-                    <a runat="server" href="~/Default.aspx" aria-current="page">Trang chủ</a>
+                    <a id="lnk_trang_chu" runat="server" href="~/Default.aspx">Trang chủ</a>
+                    <a id="lnk_bang_gia" runat="server" href="~/BangGia.aspx">Bảng giá &amp; portfolio</a>
                 </nav>
             </div>
         </header>
         <main id="noi-dung" class="container page-main" tabindex="-1">
+            <asp:Panel ID="pnl_loi" runat="server" CssClass="notice" Visible="false" role="alert">
+                <asp:Literal ID="lit_loi" runat="server" Mode="Encode" />
+            </asp:Panel>
             <asp:ContentPlaceHolder ID="NoiDung" runat="server" />
         </main>
+        <footer class="site-footer">
+            <div class="container">
+                <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
+                <a runat="server" href="~/BangGia.aspx">Xem gói commission</a>
+            </div>
+        </footer>
     </form>
 </body>
 </html>

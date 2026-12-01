@@ -53,7 +53,13 @@ try {
         $targetDatabase = $databaseName
     }
 
-    & $sqlCmd.Source @sqlArguments -d $databaseName -Q 'SET NOCOUNT ON; SELECT DB_NAME() AS [Database];'
+    $catalogCounts = @'
+SET NOCOUNT ON;
+SELECT (SELECT COUNT_BIG(*) FROM dbo.DANH_MUC) AS [SoDanhMuc],
+       (SELECT COUNT_BIG(*) FROM dbo.GOI_COMMISSION) AS [SoGoi],
+       (SELECT COUNT_BIG(*) FROM dbo.ANH_PORTFOLIO) AS [SoAnh];
+'@
+    & $sqlCmd.Source @sqlArguments -d $databaseName -Q $catalogCounts
     if ($LASTEXITCODE -ne 0) {
         throw "Không xác minh được kết nối tới $databaseName (mã $LASTEXITCODE)."
     }
