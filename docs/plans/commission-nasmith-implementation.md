@@ -1,0 +1,285 @@
+# Kế hoạch xây dựng CommissionNaSmith
+
+Website bán tranh vẽ commission của họa sĩ NaSmith. Kiến trúc và cách chạy tham chiếu PetDream tại commit `e679995` trên `staging`. Bộ bài mẫu LTWEB đính kèm minh họa cách viết biểu mẫu, xử lý postback và lấy dữ liệu trong Web Forms (mục 1.3). Sáu ảnh Luna Art là tham chiếu thiết kế giao diện khách (mục 1.4). Tiêu chí nghiệm thu nằm ở mục 0.
+
+NaSmith nạp database bằng `nap-database.cmd`, sau đó mở solution trong Visual Studio và chọn **View in Browser**.
+
+---
+
+## 0. Tiêu chí chấm điểm (10 điểm) — mọi quyết định phải bám theo đây
+
+| Phần | Điểm | Yêu cầu của bảng chấm | Module NaSmith dùng để lấy điểm |
+| --- | ---: | --- | --- |
+| **Giao diện khách** | **4** | Trang chủ 1 điểm; ít nhất 4 module khác, mỗi module 0,75. Chấm **bố cục, màu sắc và dữ liệu mẫu đầy đủ**. | |
+| Trang chủ | 1,00 | | Banner họa sĩ, danh mục nổi bật, gói nổi bật, portfolio mới, đánh giá đã duyệt — tất cả lấy từ seed. |
+| Module khách 1 | 0,75 | | **Bảng giá / danh mục gói**: tìm, lọc danh mục, khoảng giá, sắp xếp, phân trang. |
+| Module khách 2 | 0,75 | | **Chi tiết gói**: ảnh portfolio, mô tả, giá, tùy chọn, slot còn lại, đánh giá. |
+| Module khách 3 | 0,75 | | **Giỏ commission**: thêm, sửa tùy chọn, xóa, tạm tính. |
+| Module khách 4 | 0,75 | | **Gửi yêu cầu + xem đơn của tôi**: brief, ảnh tham chiếu, đồng ý điều khoản, lịch sử, chi tiết đơn có **dòng thời gian tiến độ**, hủy. |
+| (dự phòng) | — | | **Điều khoản dịch vụ**, Portfolio, Liên hệ, Tài khoản: làm đủ đẹp để thay thế nếu một module trên bị trừ. |
+| **Quản trị** | **6** | Đăng nhập 0,5; phân quyền 0,25; **5 module có danh sách/thêm/sửa/xóa**, mỗi module 1 điểm (mỗi thao tác 0,25); bố cục và màu sắc 0,25. | |
+| Đăng nhập | 0,50 | | Admin và staff đăng nhập, vào dashboard. |
+| Phân quyền | 0,25 | | Khách bị chặn `/Admin`; staff bị chặn module tài khoản và sửa giá; kiểm tra phía server. |
+| Module QT 1 | 1,00 | | **Danh mục**: danh sách / thêm / sửa / xóa mềm. |
+| Module QT 2 | 1,00 | | **Gói commission** (kèm ảnh portfolio, tùy chọn): danh sách / thêm có ảnh / sửa / xóa mềm. |
+| Module QT 3 | 1,00 | | **Tài khoản**: danh sách / tạo / sửa vai trò–trạng thái / xóa mềm. |
+| Module QT 4 | 1,00 | | **Đơn commission**: danh sách / tạo hộ khách / sửa (chuyển trạng thái, xác nhận thanh toán, **đăng cập nhật tiến độ**) / lưu trữ đơn đã hủy. |
+| Module QT 5 | 1,00 | | **Đánh giá**: danh sách / admin nhập / sửa–duyệt–ẩn / xóa mềm. |
+| Bố cục, màu sắc | 0,25 | | Sidebar, dashboard, bảng cuộn, form; đúng ở 390, 768, 1440 px. |
+
+Quy tắc bắt buộc:
+
+- **Mỗi module quản trị phải có đủ 4 nút: danh sách, thêm, sửa, xóa.** Thiếu một nút là mất 0,25. "Xóa" làm bằng xóa mềm/lưu trữ nhưng trên giao diện vẫn phải là thao tác xóa rõ ràng.
+- **Dữ liệu mẫu đầy đủ**: seed đủ cho mọi trang khách và mọi module quản trị không bị trống khi chấm (danh mục, gói, ảnh, đánh giá đã duyệt, đơn ở nhiều trạng thái).
+- **Làm phần có điểm trước.** Theo dõi tiến độ và trang điều khoản nằm trong module có điểm (khách 4, QT 4). Duyệt phác thảo, file bàn giao, sửa điều khoản trong quản trị, liên hệ, dashboard số liệu chỉ làm sau khi 4 + 6 điểm ở trên đã chạy được.
+- Mỗi PR feature phải ghi rõ nó lấy dòng điểm nào trong bảng này.
+
+---
+
+## 1. Học gì từ PetDream (staging)
+
+### Giữ nguyên
+
+| Hạng mục | Cách PetDream làm | Áp dụng cho NaSmith |
+| --- | --- | --- |
+| Nền tảng | ASP.NET Web Site, .NET Framework 4.8, C#, SQL Server LocalDB, IIS Express. Không ORM, không SPA. | Giữ nguyên. |
+| Luồng code | `.aspx` → `.aspx.cs` → `DAO_*` → stored procedure | Giữ nguyên. `DAO_CoSo` trả `SqlConnection` chưa mở, `using`, `SqlParameter` có kiểu, timeout 15 giây. |
+| Quy ước | Tên nghiệp vụ tiếng Việt không dấu, tiền tố `txt_`, `btn_`, `grv_`…, 4 dấu cách, `.editorconfig` UTF-8 | Giữ nguyên. |
+| Bảo mật | BCrypt `EnhancedHashPassword`, Forms Auth cookie HttpOnly + SameSite Lax 30 phút, `PhienBanXacThuc` vô hiệu ticket cũ, CSRF base page `TrangCoCsrf`, giới hạn đăng nhập theo tài khoản/IP | Giữ nguyên, đổi tên khóa/cookie sang `NaSmith`. |
+| Phân quyền | Guard tập trung trong `Application_PostAuthenticateRequest` + `Admin/Web.config` | Giữ nguyên, thêm vùng file giao hàng chỉ chủ đơn đã thanh toán đủ được tải. |
+| Upload | Kiểm magic bytes, giới hạn dung lượng/cạnh/pixel, vẽ lại thành PNG, lưu `App_Data/Uploads`, phục vụ ảnh công khai qua `.ashx` chỉ nhận mã 32 hex | Dùng bộ kiểm tra ảnh cho portfolio, ảnh tham chiếu và ảnh tiến độ. Handler của ảnh riêng và file bàn giao kiểm tra quyền theo từng đơn trước khi trả tệp. |
+| Đơn hàng | Transaction `UPDLOCK, HOLDLOCK`, `MaGuiLap` chống gửi lặp, báo `gia_doi`, bản chụp tên/giá vào chi tiết đơn, mã đơn computed column | Giữ nguyên mô hình, đổi giữ chỗ cá thể thành **giữ slot commission**. |
+| Xóa | Xóa mềm, lưu trữ thay vì xóa, bảo vệ admin hoạt động cuối | Giữ nguyên. |
+| Lỗi | 400 đầu vào sai, 404 không tồn tại, 503 khi SQL/cấu hình lỗi, không tự tạo dữ liệu giả | Giữ nguyên. |
+| SQL | Schema/procedure/seed tách file, chạy lại an toàn (`IF OBJECT_ID`, `CREATE OR ALTER`), seed không ghi đè dữ liệu đã sửa | Giữ nguyên. |
+| Cấu hình | `Web.config` trỏ `ConnectionStrings.example.config` (LocalDB, Windows Auth, không mật khẩu) | Giữ nguyên. |
+| Chạy | Visual Studio, View in Browser / Ctrl+F5, HTTP `localhost:8088` | Giữ nguyên. |
+| Git | `develop` → `staging` → `main`, nhánh `features/*`, kế hoạch chỉ trên `develop`, CI `main-no-plans` | Giữ nguyên. |
+| Nghiệm thu | `docs/demo-acceptance.md` ánh xạ từng dòng bảng chấm, tài khoản demo `*.test`, SQL demo chạy lại được | Giữ nguyên. |
+
+### Sửa lại
+
+1. **Thứ tự nạp database.** Tại `e679995`, PetDream chạy thủ công 18 file (022 chạy thứ 6, 010 sau 011, chạy lại 002 phải chạy lại 011). `staging` cục bộ tại `b3d749c` có thêm `reset-database`, mặc định xóa rồi dựng lại database. NaSmith đánh số file theo thứ tự phụ thuộc và dùng `nap-database` để chạy lại an toàn, giữ dữ liệu hiện có (mục 3).
+2. **BCrypt cần có mặt trong `Bin` ngay khi mở website từ bản clone mới** (mục 1.1).
+3. **Hai cổng, hai giao thức trong tài liệu** (mục 1.2).
+
+### 1.1 BCrypt: không cần vào NuGet nữa
+
+Ở PetDream, `.gitignore` bỏ qua `Bin/*` và chỉ giữ `Bin/*.dll.refresh`. DLL chỉ có trong `Bin` khi Visual Studio restore package vào `packages/` **rồi** build chép sang `Bin`. Thiếu một bước (restore không chạy, hoặc View in Browser trước khi build) là `App_Code` không biên dịch được vì không thấy `BCrypt`. Gỡ/cài lại trong NuGet Manager chữa được vì thao tác đó chép thẳng DLL vào `Bin`.
+
+Cách làm của NaSmith, đơn giản nhất: **commit sẵn DLL vào `Bin`**, giống PetDream đã commit jQuery vào `Scripts/vendor`.
+
+Năm DLL lấy theo bộ phiên bản đã kiểm tra trong `packages.config` và `Bin` của PetDream. Cột assembly là phiên bản dùng cho binding redirect.
+
+| DLL | Phiên bản gói NuGet | Phiên bản assembly |
+| --- | --- | --- |
+| `BCrypt-Net-Next.dll` | 4.2.0 | 4.2.0.0 |
+| `System.Buffers.dll` | 4.6.1 | 4.0.5.0 |
+| `System.Memory.dll` | 4.6.3 | 4.0.5.0 |
+| `System.Numerics.Vectors.dll` | 4.6.1 | 4.1.6.0 |
+| `System.Runtime.CompilerServices.Unsafe.dll` | 6.1.2 | 6.0.3.0 |
+
+- Lưu các DLL trên vào `Bin/` cùng giấy phép đi kèm từng gói. Đăng ký `jQuery 3.7.1` từ `Scripts/vendor` qua `ScriptManager` để Web Forms dùng tệp local cho validation.
+- `.gitignore` không chặn `Bin/*.dll`; chỉ bỏ qua `Bin/*.pdb`, `Bin/*.xml` và output build.
+- Binding redirect giữ trong `Web.config` như PetDream.
+- Clone về, mở solution, View in Browser là chạy, không cần mạng hay NuGet.
+- Nâng phiên bản: tải package từ nuget.org, thay DLL trong `Bin`, cập nhật bảng phiên bản trong `README` và binding redirect, cùng một commit.
+
+### 1.2 Chỉ một cổng: HTTP 8088
+
+Website khởi động bằng Web Preview của Visual Studio (chuột phải `Default.aspx` → **View in Browser**, hoặc Ctrl+F5).
+
+- `CommissionNaSmith.sln`: `VWDPort = "8088"`, `UseIISExpress = "true"`, không có `SSLEnabled`/`SSLPort`.
+- `README` và `demo-acceptance.md` chỉ ghi `http://localhost:8088/`.
+- Forms Auth và `httpCookies` không bật `requireSSL` vì chỉ chạy HTTP localhost.
+- Repo không có thư mục `.claude` hay cấu hình riêng cho công cụ nào ngoài Visual Studio.
+
+### 1.3 Học gì từ bộ bài mẫu LTWEB
+
+Các đường dẫn dưới đây tính từ thư mục con `LTWEB/` chứa `Admin.sln` trong gói đính kèm.
+
+| Mẫu trong LTWEB | Cách áp dụng cho NaSmith |
+| --- | --- |
+| `Admin.sln`, `Admin/nhomtintuc.aspx` và `.aspx.cs` minh họa Web Site với `CodeFile`, `Inherits` và sự kiện `OnClick`. | F00 dùng đường dẫn solution tương đối, .NET Framework 4.8 và một `<form runat="server">` trên mỗi trang đã ghép Master Page. |
+| `Admin/tintuc.aspx.cs` lấy nhóm tin từ SQL, nạp `DropDownList` trong `!IsPostBack`, hiển thị tên và dùng ID làm giá trị. Kết quả từ DAO được gắn vào `GridView`. | F05 áp dụng quan hệ **Danh mục → Gói commission**. Nạp danh mục và danh sách lần đầu, kiểm tra lại ID danh mục còn hoạt động khi lưu và nạp lại danh sách sau khi lưu thành công. Dùng `DataKeyNames` nếu dùng `GridView`; thao tác sửa/xóa xác định bản ghi theo ID và kiểm tra quyền phía server. |
+| `Admin/App_Code/DAO_TIN_TUC.cs` minh họa lớp DAO gọi các procedure đọc và ghi. `Admin/App_Code/DAO_NHOM_TIN.cs` gọi `sp_Themoi_TV`, procedure thêm thành viên trong `Admin/SQLQuery2.sql`. | Giữ luồng Web Forms → DAO → procedure. NaSmith dùng ADO.NET với tham số có kiểu và đặt tên procedure theo từng nghiệp vụ. Nghiệm thu từ database mới để kiểm tra script đã nạp đủ schema, procedure và seed mà DAO cần. |
+| `Bai1.aspx.cs` và `bai2.aspx.cs` tính thành tiền trong sự kiện postback. | F03 tính tạm tính bằng `decimal` ở server. Form gửi ID gói, ID tùy chọn và số lượng. Server kiểm tra lựa chọn thuộc gói và lấy giá hiện hành từ database. |
+| `Admin/tintuc.aspx` có validator, `FileUpload` và FreeTextBox. Trang đăng ký dùng validator, còn trang đăng nhập đối chiếu thông tin viết sẵn trong code. | Kiểm tra biểu mẫu ở server trước khi gọi DAO. Dùng Forms Auth và BCrypt cho tài khoản, bộ xử lý ảnh theo mẫu PetDream, văn bản thuần và HTML encode cho nội dung điều khoản. |
+
+`SqlDataAccess.dll` (assembly `1.0.0.0`) là thư viện DAO của bài mẫu. `FreeTextBox.dll` (assembly `3.1.6.34851`) phục vụ trình soạn thảo tin tức. `Admin/Bin` của mẫu còn có `App_Licenses.dll` đi cùng `licenses.licx`. Phần phụ thuộc thêm vào `Bin` của NaSmith bám theo bảng ở mục 1.1.
+
+### 1.4 Phong cách giao diện NaSmith từ mẫu Luna Art
+
+Sáu ảnh có chung nền lavender nhạt, tiêu đề và nút chính màu tím, thẻ sáng bo góc và nhiều khoảng trắng. Tranh là điểm nhìn đầu tiên ở Gallery và trang tài khoản. NaSmith phát triển hướng này với sắc tím mận, chữ thương hiệu **NaSmith** và tranh của họa sĩ. Tranh dùng để seed demo cần có quyền sử dụng và được ghi nguồn khi có yêu cầu.
+
+| Ảnh tham chiếu | Cách áp dụng cho NaSmith |
+| --- | --- |
+| 1. Đăng ký · thẻ trắng đặt trên nền minh họa | F02 cho biểu mẫu nổi bật trên nền sáng, dùng một mảng tranh ở đầu thẻ hoặc cạnh form. Đặt nhãn cố định phía trên từng ô và một nút **Đăng ký** rõ ràng. |
+| 2. Đặt commission · quy trình cạnh biểu mẫu | F04 đặt tóm tắt gói và các bước đặt tranh bên cạnh form brief trên màn hình rộng. Dùng bố cục một cột trên điện thoại. Form hiển thị ảnh tham chiếu, trạng thái từng trường và mục đồng ý điều khoản trước nút **Gửi yêu cầu**. |
+| 3. Gallery · bộ lọc, lưới tranh và thông tin nhận đơn | F01 ưu tiên diện tích cho lưới ảnh, tên gói, giá và slot còn lại. Đặt lọc danh mục và khoảng giá cạnh lưới trên desktop. Đưa bộ lọc vào vùng có thể mở trên màn hình nhỏ và đưa trạng thái nhận đơn lên đầu trang. |
+| 4. Đăng nhập · vùng minh họa tách khỏi biểu mẫu | F02 dùng chung khung với đăng ký. Trên desktop, tranh có thể nằm ở cột phụ. Trên điện thoại, ưu tiên đưa các trường và nút đăng nhập vào tầm nhìn đầu tiên. |
+| 5. Bảng giá · nhóm giá và điều khoản để dễ quét | F01 nhóm gói theo danh mục, hiển thị giá và phụ phí rõ đơn vị VNĐ. Nếu dữ liệu có nhiều mức giá cần đối chiếu, dùng bảng có tiêu đề cột rõ ràng. Đặt liên kết đến điều khoản hiện hành gần phần giá. |
+| 6. Thông tin họa sĩ · ảnh đại diện, mô tả và trạng thái | F01 dùng một khối giới thiệu NaSmith ở trang chủ hoặc Portfolio, gồm ảnh, phong cách vẽ, trạng thái nhận đơn và liên kết xem tác phẩm. Số liệu công khai lấy từ hệ thống khi có dữ liệu. |
+
+Các ảnh minh họa cách trình bày. Giá và phụ phí lấy từ dữ liệu gói. Tỷ lệ cọc, lượt sửa, thời gian và điều khoản hiển thị theo nghiệp vụ NaSmith ở mục 2 và mục 7.
+
+**Quy ước giao diện cho F00**
+
+| Thành phần | Giá trị đề xuất |
+| --- | --- |
+| Màu nền và bề mặt | Nền trang `#F7F3FA`, thẻ `#FFFFFF`, nền phụ `#EEE6F9`. |
+| Chữ và thao tác | Chữ chính `#231D31`, chữ phụ `#5D536C`, nút chính nền `#6741B6` chữ trắng, nút phụ viền tím. Điều hướng dùng chữ và gạch dưới để đánh dấu trang hiện tại. |
+| Form và thẻ | `Segoe UI`, `system-ui`, `sans-serif`. Cỡ chữ nội dung 16 px, khoảng cách theo bội số 4 px, góc ô nhập 12 px, góc thẻ 18 px. Ô nhập có viền `#8C809E`, nhãn và chỉ báo focus nhìn rõ khi dùng bàn phím. |
+| Ảnh và trạng thái | Thẻ giữ tỉ lệ khung ảnh ổn định, trang chi tiết hiển thị toàn khung tranh. Trạng thái mở, hết slot, lỗi và tiến độ có nhãn chữ đi kèm màu. Ảnh minh họa dùng văn bản thay thế phù hợp với nội dung. |
+
+- Dùng các biến màu, kiểu nút và form chung cho hai Master Page. Quản trị dùng bảng, bộ lọc và thao tác CRUD rõ ràng theo bố cục PetDream.
+- Tại 1440, 768 và 390 px, lưới gói lần lượt thử với 3, 2 và 1 cột. Điều hướng thu gọn khi thiếu chỗ. Bảng giá và bảng quản trị rộng cuộn trong vùng bảng để phần còn lại của trang vừa màn hình.
+
+---
+
+## 2. Phạm vi nghiệp vụ
+
+**Giả định mặc định** (cần chốt ở mục 7): bán **commission vẽ theo yêu cầu**, tranh số, giao file qua website, thanh toán chuyển khoản do admin xác nhận thủ công. Không tích hợp cổng thanh toán.
+
+### Vai trò
+
+- `khach`: xem portfolio và bảng giá, cấu hình commission, gửi yêu cầu, đặt cọc, duyệt phác thảo, yêu cầu sửa, tải file, đánh giá.
+- `staff` (trợ lý): xử lý đơn, cập nhật tiến độ, duyệt đánh giá. Không sửa giá, không quản lý tài khoản.
+- `admin` (NaSmith): toàn quyền, bật/tắt nhận commission, xác nhận thanh toán.
+
+### Ánh xạ với PetDream
+
+| PetDream | NaSmith | Ghi chú |
+| --- | --- | --- |
+| `LOAI` | `DANH_MUC` (headshot, bán thân, toàn thân, chibi, minh họa có nền) | |
+| `THU_CUNG` (bán một lần) | `GOI_COMMISSION` (bán nhiều lần, giới hạn **slot**) | Thay `giu_cho/da_ban` bằng `SoSlot`, `SoSlotDangDung`. |
+| `ANH_THU_CUNG` | `ANH_PORTFOLIO` | Ảnh mẫu có watermark khi hiển thị. |
+| — | `TUY_CHON` (thêm nhân vật, nền chi tiết, giao gấp, bản quyền thương mại) | Giá cộng thêm. |
+| Giỏ theo Session | Giỏ Session chứa cấu hình commission (gói + tùy chọn + số nhân vật) | Giữ để đúng tiêu chí "Giỏ hàng". |
+| Đặt COD, phí giao 30.000đ | Gửi yêu cầu + brief + ảnh tham chiếu, cọc 50% chuyển khoản | Không có phí giao. |
+| `DON_HANG` | `DON_COMMISSION` | Mã `NS000001`. |
+| — | `LICH_SU_TRANG_THAI` (đơn, trạng thái cũ → mới, người đổi, thời điểm) | Ghi tự động trong procedure chuyển trạng thái. |
+| — | `TIEN_DO` (đơn, tiêu đề, ghi chú, ảnh WIP, người đăng, thời điểm, hiển thị cho khách) | Admin/staff đăng; khách xem trong chi tiết đơn. |
+| — | `DIEU_KHOAN` (phiên bản, nội dung, ngày hiệu lực, đang áp dụng) | Trang công khai `/DieuKhoan.aspx`. |
+| — | `DON_COMMISSION.DieuKhoanId` + `NgayDongY` | Lưu phiên bản điều khoản khách đã đồng ý lúc đặt. |
+| — | `THANH_TOAN` (cọc / còn lại, số tiền, mã chuyển khoản, người xác nhận) | Chỉ ghi nhận. |
+| — | `FILE_BAN_GIAO` | Tải qua handler, chỉ chủ đơn đã thanh toán đủ. |
+| `DANH_GIA` | Giữ nguyên | |
+| Liên hệ không lưu | Liên hệ có lưu (`LIEN_HE`) | Admin đọc trong quản trị. |
+
+### Luồng trạng thái đơn
+
+```text
+cho_xac_nhan ─┬─> tu_choi
+              └─> cho_dat_coc ─> dang_phac_thao ─> cho_duyet_phac_thao ─┬─> dang_phac_thao (khách yêu cầu sửa, trừ lượt)
+                                                                        └─> dang_hoan_thien ─> cho_thanh_toan ─> da_giao
+hủy được ở cho_xac_nhan / cho_dat_coc -> da_huy, trả slot
+```
+
+`sp_DonHang_ChuyenTrangThai` của PetDream đối chiếu trạng thái cũ dưới khóa giao dịch. Stored procedure của NaSmith giữ cách kiểm tra đó, bổ sung `PhienBan` của đơn và ghi `LICH_SU_TRANG_THAI` trong cùng giao dịch sau khi xác nhận quyền thao tác.
+
+### Theo dõi tiến độ từng đơn (yêu cầu của khách, 2026-11-30)
+
+- **Khách** mở *Đơn của tôi → chi tiết đơn* thấy:
+  - Thanh bước (stepper) các giai đoạn ở luồng trên, bước hiện tại tô màu, bước đã qua có ngày giờ (lấy từ `LICH_SU_TRANG_THAI`).
+  - Dòng thời gian các cập nhật `TIEN_DO` mới nhất lên đầu: tiêu đề, ghi chú, ảnh WIP (nếu có), thời điểm.
+  - Số lượt sửa còn lại, số tiền đã cọc / còn lại.
+- **Admin/staff** trong *Quản trị → Đơn → chi tiết* có form "Đăng cập nhật tiến độ" (tiêu đề, ghi chú, ảnh tùy chọn) và nút chuyển trạng thái. Cả hai ghi vào lịch sử trong cùng procedure. Sửa/ẩn một cập nhật đăng nhầm được, không xóa cứng.
+- Ảnh WIP lưu `App_Data/Uploads`, phục vụ qua handler **chỉ cho chủ đơn và admin/staff**, có watermark. Không xuất hiện ở trang công khai.
+- Khách vào đơn của người khác: 404 (giống PetDream).
+- Seed/demo: mỗi trạng thái có ít nhất một đơn, đơn đang vẽ có 2–3 cập nhật tiến độ, để lúc chấm dòng thời gian không trống.
+- Không gửi email/thông báo đẩy (ngoài phạm vi). Khách xem bằng cách mở trang đơn; danh sách đơn hiện nhãn "Có cập nhật mới" khi có `TIEN_DO` sau lần xem gần nhất.
+
+### Điều khoản dịch vụ (yêu cầu của khách, 2026-11-30)
+
+- Trang công khai `/DieuKhoan.aspx`, link ở footer, ở trang chi tiết gói và ở form gửi yêu cầu. Nội dung lấy từ phiên bản `DIEU_KHOAN` đang áp dụng.
+- Seed một phiên bản mẫu gồm các mục: phạm vi dịch vụ, quy trình và thời gian, đặt cọc và thanh toán, số lượt sửa, hủy và hoàn cọc, quyền sử dụng (cá nhân / thương mại), nội dung từ chối nhận vẽ, bảo mật thông tin. **Đây là nội dung mẫu cho đồ án, không phải văn bản pháp lý**; khách/NaSmith duyệt lại câu chữ.
+- Form gửi yêu cầu bắt buộc tích "Tôi đã đọc và đồng ý Điều khoản dịch vụ". Procedure đặt đơn kiểm tra lại phía server và lưu `DieuKhoanId`, `NgayDongY` vào đơn. Chi tiết đơn có link tới đúng phiên bản khách đã đồng ý.
+- Nội dung lưu dạng văn bản thuần, mỗi mục một tiêu đề + đoạn; hiển thị bằng HTML encode, không cho nhập HTML.
+- (Thêm, F09) Admin quản lý phiên bản điều khoản: danh sách / tạo bản mới / sửa bản nháp / xóa bản nháp / áp dụng. Đủ 4 thao tác nên dùng làm module quản trị dự phòng.
+
+---
+
+## 3. Script nạp database
+
+Chỉ có **một** script, nằm trong `database/`:
+
+| File | Việc làm |
+| --- | --- |
+| `database/nap-database.ps1` | Khởi động LocalDB `MSSQLLocalDB` (`SqlLocalDB start`), chạy lần lượt mọi file `database/*.sql` theo tên (đã đánh số đúng thứ tự) bằng `sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -I -f 65001 -i <file>`. Dừng ở file đầu tiên lỗi và in tên file. Tham số `-Demo` chạy thêm `database/demo/*.sql`. |
+| `database/nap-database.cmd` | Nhấp đúp để chạy: `powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0nap-database.ps1" %*` rồi `pause`. Không đổi ExecutionPolicy của máy. |
+
+Yêu cầu:
+
+- Viết cho Windows PowerShell 5.1, `$ErrorActionPreference = 'Stop'`, kiểm tra `$LASTEXITCODE` sau mỗi `sqlcmd`.
+- Chạy lại an toàn nhờ các file SQL vốn chạy lại được (như PetDream). Không `DROP DATABASE`, không `TRUNCATE`.
+- Thiếu `sqlcmd` hoặc `SqlLocalDB` thì báo bằng tiếng Việt cần cài gì, không tự tải.
+- F00 kiểm tra nạp thành công schema nền. Từ F01, cuối script in số danh mục, số gói, số ảnh để đối chiếu với README.
+- Vẫn chạy tay được trong SSMS theo đúng thứ tự tên file nếu không muốn dùng script.
+
+Tài khoản demo làm như PetDream: đăng ký qua `/DangKy.aspx` bằng email `demo-*@nasmith.test`, rồi chạy `nap-database.cmd -Demo` để cấp vai trò admin/staff và tạo đơn mẫu.
+
+---
+
+## 4. Cấu trúc thư mục
+
+```text
+CommissionNaSmith.sln  # VWDPort 8088, không SSL
+src/NaSmith.Web/
+  App_Code/            # DAO_*, TrangCoCsrf, XacThucTaiKhoan, XuLyAnh (watermark), GioCommission
+  Admin/               # Admin.master, Web.config phân quyền, các trang quản trị
+  Controls/            # TheGoiCommission.ascx, BieuMauDanhGia.ascx, ThanhTienDo.ascx
+  Bin/                 # BCrypt + dependency DLL được commit (mục 1.1)
+  App_Data/            # Uploads (không commit)
+  Content/ Images/ Scripts/vendor/
+  AnhTaiLen.ashx       # ảnh public đã watermark
+  TaiFile.ashx         # file bàn giao, kiểm quyền chủ đơn + đã thanh toán
+database/
+  nap-database.ps1  nap-database.cmd
+  001_database.sql  002_... (đánh số đúng thứ tự chạy)
+  demo/
+docs/architecture.md  docs/demo-acceptance.md  docs/plans/ (chỉ trên develop)
+.github/workflows/main-no-plans.yml
+```
+
+---
+
+## 5. Lộ trình theo feature
+
+Mỗi feature một nhánh `features/<ten>` từ `develop`, PR vào `develop`; gom vào `staging` để nghiệm thu, lên `main` qua `release/*` không chứa `docs/plans`.
+
+Thứ tự ưu tiên theo điểm (mục 0): F00–F08 lấy đủ 10 điểm; F09–F10 là phần thêm, chỉ làm khi F00–F08 đã nghiệm thu.
+
+| # | Nhánh | Nội dung | Điểm lấy được | Kết thúc khi |
+| --- | --- | --- | --- | --- |
+| F00 | `features/nen-tang` | Solution (`VWDPort 8088`, không SSL), Web Site, BCrypt DLL trong `Bin`, Master Page khách/quản trị, CSS chung theo mục 1.4, `.editorconfig`, `.gitignore`, CI `main-no-plans`, `001_database.sql`, `nap-database.ps1/.cmd` | Nền cho "bố cục, màu sắc" | Clone mới, không mở NuGet: chạy `nap-database.cmd`, View in Browser ra `http://localhost:8088/`. |
+| F01 | `features/danh-muc-portfolio` | `DANH_MUC`, `GOI_COMMISSION`, `TUY_CHON`, `ANH_PORTFOLIO`, seed ~5 danh mục / 12 gói có ảnh, trang chủ, bảng giá có lọc/sắp xếp/phân trang, chi tiết gói, watermark | Trang chủ 1,00 + Bảng giá 0,75 + Chi tiết 0,75 | Ba trang đầy dữ liệu seed, đẹp ở 3 kích thước màn hình. |
+| F02 | `features/tai-khoan` | Đăng ký/đăng nhập email hoặc SĐT, hồ sơ, đổi mật khẩu, CSRF, giới hạn đăng nhập, guard `/Admin` theo vai trò | Đăng nhập QT 0,50 + Phân quyền 0,25 | Khách bị chặn `/Admin`, staff bị chặn module tài khoản; không lỗi BCrypt sau clone. |
+| F03 | `features/gio-commission` | Giỏ Session chứa gói + tùy chọn, lấy giá hiện hành và tính tạm tính phía server, giữ giỏ khi đăng nhập | Giỏ 0,75 | Thêm / sửa tùy chọn / xóa / tạm tính đúng. Lựa chọn không thuộc gói bị từ chối. |
+| F04 | `features/dat-commission` | Brief, tối đa 5 ảnh tham chiếu, transaction giữ slot, chống gửi lặp, báo giá đổi/hết slot; `DIEU_KHOAN` + seed, trang `/DieuKhoan.aspx`, bắt buộc đồng ý khi đặt; `LICH_SU_TRANG_THAI`, `TIEN_DO`; lịch sử, chi tiết đơn có stepper + dòng thời gian, hủy khi chưa cọc; hướng dẫn chuyển khoản | Đặt và xem đơn 0,75 (+ Điều khoản dự phòng) | Hai khách tranh slot cuối: chỉ một đơn thành công; không tích điều khoản thì không đặt được; chi tiết đơn demo có đủ bước và cập nhật. |
+| F05 | `features/quan-tri-danh-muc-goi` | Module **Danh mục** và module **Gói commission** (chọn danh mục theo ID, ảnh portfolio, tùy chọn trong form gói), dashboard khung, sidebar | QT Danh mục 1,00 + QT Gói 1,00 + Bố cục QT 0,25 | Mỗi module đủ 4 thao tác danh sách/thêm/sửa/xóa. Tạo gói với danh mục hợp lệ và thấy gói vừa lưu trong danh sách. |
+| F06 | `features/quan-tri-tai-khoan` | Module **Tài khoản**: CRUD, phân quyền, khóa/mở, bảo vệ admin cuối | QT Tài khoản 1,00 | Đủ 4 thao tác. |
+| F07 | `features/quan-tri-don` | Module **Đơn commission**: danh sách/lọc, tạo hộ khách, sửa (chuyển trạng thái, xác nhận thanh toán, đăng/sửa/ẩn cập nhật tiến độ có ảnh WIP), lưu trữ đơn đã hủy | QT Đơn 1,00 | Đủ 4 thao tác; admin đăng cập nhật thì khách thấy ngay trong dòng thời gian, khách khác không xem được ảnh WIP. |
+| F08 | `features/danh-gia` | Khách đánh giá từ đơn đã giao; module **Đánh giá**: danh sách, admin nhập, sửa/duyệt/ẩn, xóa mềm; seed đánh giá đã duyệt cho trang chủ/chi tiết | QT Đánh giá 1,00 (và dữ liệu cho trang chủ) | Có đơn demo `da_giao` hợp lệ để chạy kịch bản đánh giá trước F09. Đủ 4 thao tác quản trị. **Đến đây đủ 10 điểm.** |
+| F09 | `features/ban-giao-dieu-khoan` | Khách duyệt phác thảo/yêu cầu sửa, file bàn giao tải khi đã thanh toán đủ; admin quản lý phiên bản điều khoản; liên hệ có lưu | Không có điểm riêng; module QT dự phòng (Điều khoản) | |
+| F10 | `features/nghiem-thu` | SQL demo 3 vai trò + đơn ở nhiều trạng thái, `docs/demo-acceptance.md` với checklist đúng bảng mục 0, README hoàn chỉnh | Bảo vệ toàn bộ 10 điểm khi trình diễn | Mục 6 đạt. |
+
+---
+
+## 6. Nghiệm thu
+
+1. Clone mới trên máy khác: `nap-database.cmd`, mở solution, View in Browser. Website chạy ở `http://localhost:8088/` mà không vào NuGet Manager.
+2. Chạy `nap-database.cmd` lần hai: không lỗi, không trùng seed, đơn đã có giữ nguyên.
+3. Đi hết **từng dòng của bảng mục 0** theo `docs/demo-acceptance.md`: 5 trang/module khách, đăng nhập, phân quyền, 5 module quản trị × 4 thao tác, bố cục và màu sắc. Kiểm tra ở 390, 768 và 1440 px. Không dòng nào trống dữ liệu.
+4. Bảo mật: khách A không tải được file hay ảnh tham chiếu của khách B; staff không vào trang tài khoản; file bàn giao không tải được trước khi thanh toán đủ; POST thiếu CSRF bị 403.
+5. Giao diện theo mục 1.4. Kiểm tra bộ lọc và lưới gói, giá và điều khoản, form tài khoản và đặt tranh ở cả ba kích thước. Đi qua điều hướng và biểu mẫu bằng bàn phím. Kiểm tra thông báo khi lọc ra danh sách trống, gói hết slot hoặc gửi form thiếu dữ liệu.
+
+---
+
+## 7. Cần chốt trước khi bắt đầu F01
+
+1. **Sản phẩm**: chỉ commission theo yêu cầu (mặc định), hay thêm bán tranh có sẵn / bản in?
+2. **Thanh toán**: chuyển khoản + admin xác nhận (mặc định), hay chỉ hiển thị "liên hệ để thanh toán"?
+3. Tỷ lệ cọc (mặc định 50%) và số lượt sửa mặc định mỗi gói (mặc định 2).
+4. Điều khoản dịch vụ: khách có sẵn nội dung không, hay dùng bản mẫu mình soạn rồi khách duyệt (mặc định)?
+5. Theo dõi tiến độ: chỉ xem trên web (mặc định), hay cần báo qua email? Email cần SMTP và mật khẩu ứng dụng, phức tạp hơn khi chạy trên máy chấm.
