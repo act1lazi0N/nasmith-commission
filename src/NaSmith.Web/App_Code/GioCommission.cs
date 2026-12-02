@@ -23,11 +23,13 @@ public static class GioCommission
             phien[Khoa] = gio;
     }
 
+    // Khi có lỗi, số lượng hợp lệ chỉ dùng để điền lại biểu mẫu.
     public static bool ThuDocTuyChon(NameValueCollection form, IEnumerable<TuyChonTrongGio> tuyChon,
         out Dictionary<int, int> soLuong)
     {
         soLuong = new Dictionary<int, int>();
         var hopLe = tuyChon.ToDictionary(tc => MaTruong(tc.Id), StringComparer.Ordinal);
+        bool tatCaHopLe = true;
 
         foreach (string ten in form.AllKeys)
         {
@@ -41,12 +43,15 @@ public static class GioCommission
                 || !giaTri[0].All(chuSo => chuSo >= '0' && chuSo <= '9')
                 || !int.TryParse(giaTri[0], NumberStyles.None, CultureInfo.InvariantCulture, out sl)
                 || sl > tc.SoLuongToiDa)
-                return false;
+            {
+                tatCaHopLe = false;
+                continue;
+            }
 
             if (sl > 0)
                 soLuong.Add(tc.Id, sl);
         }
-        return true;
+        return tatCaHopLe;
     }
 
     public static string MaTruong(int id)

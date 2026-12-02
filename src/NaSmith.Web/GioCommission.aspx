@@ -70,6 +70,9 @@
                 <div><dt>Tổng tùy chọn</dt><dd><asp:Literal ID="lit_tong_tuy_chon" runat="server" Mode="Encode" /></dd></div>
                 <div class="cart-summary-total"><dt>Tạm tính</dt><dd><asp:Literal ID="lit_tam_tinh" runat="server" Mode="Encode" /></dd></div>
             </dl>
+            <asp:PlaceHolder ID="pnl_chua_tinh" runat="server" Visible="false">
+                <p class="cart-summary-note">Chưa tính: <asp:Literal ID="lit_chua_tinh" runat="server" Mode="Encode" /> tác phẩm</p>
+            </asp:PlaceHolder>
             <p class="cart-summary-note">Tạm tính theo giá hiện hành của các tác phẩm còn slot.</p>
             <form method="post" id="xoa-gio">
                 <input type="hidden" name="<%= TruongCsrf %>" value="<%: Session[KhoaCsrf] %>" />

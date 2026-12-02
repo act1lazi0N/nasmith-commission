@@ -34,11 +34,15 @@
             <p class="detail-description"><asp:Literal ID="lit_mo_ta" runat="server" Mode="Encode" /></p>
 
             <div class="option-form">
+                <asp:Panel ID="pnl_loi_them" runat="server" CssClass="flash flash-error" role="alert" Visible="false">
+                    <asp:Literal ID="lit_loi_them" runat="server" Mode="Encode" />
+                </asp:Panel>
                 <asp:PlaceHolder ID="pnl_tuy_chon" runat="server">
                     <h2>Tùy chọn thêm</h2>
                     <asp:Repeater ID="rpt_tuy_chon" runat="server" EnableViewState="false">
                         <ItemTemplate>
-                            <ns:LuaChonGio runat="server" TuyChon='<%# (TuyChonTrongGio)Container.DataItem %>' />
+                            <ns:LuaChonGio runat="server" TuyChon='<%# (TuyChonTrongGio)Eval("TuyChon") %>'
+                                SoLuong='<%# (int)Eval("SoLuong") %>' />
                         </ItemTemplate>
                     </asp:Repeater>
                 </asp:PlaceHolder>

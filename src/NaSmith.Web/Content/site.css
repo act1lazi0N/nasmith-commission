@@ -905,6 +905,7 @@ figcaption .art-title {
 .cart-summary-list dd {
     margin: 0;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .cart-summary-total {
@@ -929,6 +930,7 @@ figcaption .art-title {
     .filter-card, .admin-sidebar { grid-column: span 4; }
     .catalog-layout > section, .admin-main { grid-column: span 8; }
     .detail-gallery, .detail-copy { grid-column: span 6; }
+    .cart-lines, .cart-summary { grid-column: 1 / -1; }
     .cart-line { grid-template-columns: 1fr; }
     .cart-line-art img { max-height: 240px; }
     h1 { font-size: 39px; line-height: 48px; }

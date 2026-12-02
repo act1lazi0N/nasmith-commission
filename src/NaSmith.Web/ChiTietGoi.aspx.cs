@@ -27,16 +27,14 @@ public partial class ChiTietGoi : TrangCatalog
                 return;
             }
 
-            if (dangThem)
-            {
-                ThemVaoGio(id, goiHienHanh);
+            var tuyChon = new Dictionary<int, int>();
+            if (dangThem && ThuThemVaoGio(id, goiHienHanh, out tuyChon))
                 return;
-            }
 
             DataSet duLieu = new DAO_GOI_COMMISSION().ChiTiet(id);
             if (duLieu.Tables[0].Rows.Count == 0)
             {
-                BaoLoi(404, "Gói commission này hiện không còn trong bảng giá.");
+                BaoLoi(dangThem ? 400 : 404, "Gói commission này hiện không còn trong bảng giá.");
                 return;
             }
 
@@ -55,35 +53,49 @@ public partial class ChiTietGoi : TrangCatalog
             rpt_anh.DataSource = anh;
             rpt_anh.DataBind();
             pnl_tuy_chon.Visible = goiHienHanh.TuyChon.Count > 0;
-            rpt_tuy_chon.DataSource = goiHienHanh.TuyChon;
+            rpt_tuy_chon.DataSource = goiHienHanh.TuyChon.Select(tc =>
+            {
+                int soLuong;
+                tuyChon.TryGetValue(tc.Id, out soLuong);
+                return new { TuyChon = tc, SoLuong = soLuong };
+            });
             rpt_tuy_chon.DataBind();
             pnl_them.Visible = goiHienHanh.SlotCon > 0;
         });
     }
 
-    private void ThemVaoGio(int id, GoiTrongGio goi)
+    private bool ThuThemVaoGio(int id, GoiTrongGio goi, out Dictionary<int, int> tuyChon)
     {
-        Dictionary<int, int> tuyChon;
-        if (Request.Form["btn_them"] != "1" || !GioCommission.ThuDocTuyChon(Request.Form, goi.TuyChon, out tuyChon))
+        bool tuyChonHopLe = GioCommission.ThuDocTuyChon(Request.Form, goi.TuyChon, out tuyChon);
+        if (Request.Form["btn_them"] != "1" || !tuyChonHopLe)
         {
-            BaoLoi(400, "Tùy chọn hoặc số lượng đã gửi không hợp lệ.");
-            return;
+            BaoLoiThem("Tùy chọn hoặc số lượng đã gửi không hợp lệ.");
+            return false;
         }
 
         var gio = GioCommission.Lay(Session);
         if (gio.Count >= GioCommission.SoDongToiDa)
         {
-            BaoLoi(400, "Giỏ chỉ chứa tối đa 6 tác phẩm.");
-            return;
+            BaoLoiThem("Giỏ chỉ chứa tối đa 6 tác phẩm.");
+            return false;
         }
         if (gio.Count(dong => dong.GoiId == id) >= goi.SlotCon)
         {
-            BaoLoi(400, "Gói commission này không đủ slot cho tác phẩm mới.");
-            return;
+            BaoLoiThem("Gói commission này không đủ slot cho tác phẩm mới.");
+            return false;
         }
 
         gio.Add(new DongGioCommission { Ma = Guid.NewGuid(), GoiId = id, TenLuu = goi.Ten, TuyChon = tuyChon });
         GioCommission.Luu(Session, gio);
         ChuyenTrang("~/GioCommission.aspx?tb=them");
+        return true;
+    }
+
+    private void BaoLoiThem(string thongBao)
+    {
+        Response.StatusCode = 400;
+        Response.TrySkipIisCustomErrors = true;
+        lit_loi_them.Text = thongBao;
+        pnl_loi_them.Visible = true;
     }
 }

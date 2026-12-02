@@ -150,7 +150,11 @@ public partial class TrangGioCommission : TrangCatalog
         GioCommission.Luu(Session, gio);
         rpt_dong.DataSource = cacDong;
         rpt_dong.DataBind();
-        lit_so_dong.Text = gio.Count.ToString(CultureInfo.InvariantCulture);
+        int soTinhTien = cacDong.Count(dong => dong.TinhTien);
+        int soChuaTinh = cacDong.Length - soTinhTien;
+        lit_so_dong.Text = soTinhTien.ToString(CultureInfo.InvariantCulture);
+        lit_chua_tinh.Text = soChuaTinh.ToString(CultureInfo.InvariantCulture);
+        pnl_chua_tinh.Visible = soChuaTinh > 0;
         lit_tong_gia_goi.Text = HienThiGoi.Gia(tongGoi);
         lit_tong_tuy_chon.Text = HienThiGoi.Gia(tongTuyChon);
         lit_tam_tinh.Text = HienThiGoi.Gia(tongGoi + tongTuyChon);
