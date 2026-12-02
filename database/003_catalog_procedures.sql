@@ -93,19 +93,52 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.v_GoiCommissionCongKhai WHERE SlotCon > 0)
-        THEN 1 ELSE 0 END AS bit) AS ConSlot;
+    SELECT CAST(CASE WHEN COUNT(CASE WHEN SlotCon > 0 THEN 1 END) > 0 THEN 1 ELSE 0 END AS bit) AS ConSlot,
+        COUNT(CASE WHEN SlotCon > 0 THEN 1 END) AS SoGoi,
+        (SELECT COUNT(*) FROM dbo.DANH_MUC WHERE HoatDong = 1 AND DaXoa = 0) AS SoDanhMuc,
+        COALESCE(SUM(CAST(SlotCon AS bigint)), 0) AS TongSlotCon,
+        MIN(Gia) AS GiaTu
+    FROM dbo.v_GoiCommissionCongKhai;
 
-    EXEC dbo.sp_DanhMuc_DanhSachCongKhai;
+    SELECT d.Id, d.Ten, d.MoTa, dem.SoGoi, anh.GoiId, anh.TenTep, anh.MoTaAnh,
+        anh.TacGia, anh.NguonUrl, anh.GiayPhepUrl
+    FROM dbo.DANH_MUC AS d
+    CROSS APPLY (
+        SELECT COUNT(*) AS SoGoi, MIN(g.Id) AS GoiId
+        FROM dbo.v_GoiCommissionCongKhai AS g
+        WHERE g.DanhMucId = d.Id
+    ) AS dem
+    OUTER APPLY (
+        SELECT TOP (1) a.GoiId, a.TenTep, a.MoTaAnh, a.TacGia, a.NguonUrl, a.GiayPhepUrl
+        FROM dbo.ANH_PORTFOLIO AS a
+        WHERE a.GoiId = dem.GoiId
+        ORDER BY a.ThuTu, a.Id
+    ) AS anh
+    WHERE d.HoatDong = 1 AND d.DaXoa = 0
+    ORDER BY d.ThuTu, d.Id;
 
-    SELECT TOP (3) Id, Ten, TomTat, Gia, TenDanhMuc, SlotCon, TenTep, MoTaAnh
-    FROM dbo.v_GoiCommissionCongKhai
-    WHERE NoiBat = 1
-    ORDER BY Id;
+    SELECT TOP (3) g.Id, g.Ten, g.TomTat, g.Gia, g.TenDanhMuc, g.SlotCon,
+        anh.TenTep, anh.MoTaAnh, anh.TacGia, anh.NguonUrl, anh.GiayPhepUrl
+    FROM dbo.v_GoiCommissionCongKhai AS g
+    OUTER APPLY (
+        SELECT TOP (1) a.TenTep, a.MoTaAnh, a.TacGia, a.NguonUrl, a.GiayPhepUrl
+        FROM dbo.ANH_PORTFOLIO AS a
+        WHERE a.GoiId = g.Id
+        ORDER BY a.ThuTu, a.Id
+    ) AS anh
+    WHERE g.NoiBat = 1
+    ORDER BY g.Id;
 
-    SELECT TOP (3) g.Id, a.TenTep, a.MoTaAnh, a.TacGia, a.NguonUrl, a.GiayPhepUrl
+    SELECT TOP (6) g.Id, a.TenTep, a.MoTaAnh, a.TacGia, a.NguonUrl, a.GiayPhepUrl
     FROM dbo.ANH_PORTFOLIO AS a
     INNER JOIN dbo.v_GoiCommissionCongKhai AS g ON a.GoiId = g.Id
     ORDER BY a.Id DESC;
+
+    SELECT TOP (1) g.Id, g.Ten, g.TenDanhMuc, g.Gia, a.TenTep, a.MoTaAnh,
+        a.TacGia, a.NguonUrl, a.GiayPhepUrl
+    FROM dbo.v_GoiCommissionCongKhai AS g
+    INNER JOIN dbo.ANH_PORTFOLIO AS a ON a.GoiId = g.Id
+    WHERE g.NoiBat = 1
+    ORDER BY g.Id, a.ThuTu, a.Id;
 END;
 GO
