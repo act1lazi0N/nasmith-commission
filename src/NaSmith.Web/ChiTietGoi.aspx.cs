@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
@@ -15,8 +16,23 @@ public partial class ChiTietGoi : TrangCatalog
             return;
         }
 
+        bool dangThem = Request.HttpMethod == "POST";
         DocDuLieu(() =>
         {
+            GoiTrongGio goiHienHanh;
+            var bangGia = new DAO_GIO_COMMISSION().GiaHienHanh(new[] { id });
+            if (!bangGia.TryGetValue(id, out goiHienHanh))
+            {
+                BaoLoi(dangThem ? 400 : 404, "Gói commission này hiện không còn trong bảng giá.");
+                return;
+            }
+
+            if (dangThem)
+            {
+                ThemVaoGio(id, goiHienHanh);
+                return;
+            }
+
             DataSet duLieu = new DAO_GOI_COMMISSION().ChiTiet(id);
             if (duLieu.Tables[0].Rows.Count == 0)
             {
@@ -28,19 +44,46 @@ public partial class ChiTietGoi : TrangCatalog
             lnk_danh_muc.NavigateUrl = HienThiGoi.DanhMuc(goi["DanhMucId"]);
             lnk_danh_muc.Text = HttpUtility.HtmlEncode(Convert.ToString(goi["TenDanhMuc"]));
             lit_ten.Text = Convert.ToString(goi["Ten"]);
-            lit_gia.Text = HienThiGoi.Gia(goi["Gia"]);
+            lit_gia.Text = HienThiGoi.Gia(goiHienHanh.Gia);
             lit_mo_ta.Text = Convert.ToString(goi["MoTa"]);
-            lbl_slot.Text = HienThiGoi.Slot(goi["SlotCon"]);
-            if (Convert.ToInt32(goi["SlotCon"]) > 0) lbl_slot.CssClass += " slot-open";
+            lbl_slot.Text = HienThiGoi.Slot(goiHienHanh.SlotCon);
+            if (goiHienHanh.SlotCon > 0) lbl_slot.CssClass += " slot-open";
 
             var anh = duLieu.Tables[1].DefaultView.Cast<DataRowView>()
                 .Where(hang => HienThiGoi.Anh(hang["TenTep"]).Length > 0).ToArray();
             pnl_thieu_anh.Visible = anh.Length == 0;
             rpt_anh.DataSource = anh;
             rpt_anh.DataBind();
-            pnl_tuy_chon.Visible = duLieu.Tables[2].Rows.Count > 0;
-            rpt_tuy_chon.DataSource = duLieu.Tables[2];
+            pnl_tuy_chon.Visible = goiHienHanh.TuyChon.Count > 0;
+            rpt_tuy_chon.DataSource = goiHienHanh.TuyChon;
             rpt_tuy_chon.DataBind();
+            pnl_them.Visible = goiHienHanh.SlotCon > 0;
         });
+    }
+
+    private void ThemVaoGio(int id, GoiTrongGio goi)
+    {
+        Dictionary<int, int> tuyChon;
+        if (Request.Form["btn_them"] != "1" || !GioCommission.ThuDocTuyChon(Request.Form, goi.TuyChon, out tuyChon))
+        {
+            BaoLoi(400, "Tùy chọn hoặc số lượng đã gửi không hợp lệ.");
+            return;
+        }
+
+        var gio = GioCommission.Lay(Session);
+        if (gio.Count >= GioCommission.SoDongToiDa)
+        {
+            BaoLoi(400, "Giỏ chỉ chứa tối đa 6 tác phẩm.");
+            return;
+        }
+        if (gio.Count(dong => dong.GoiId == id) >= goi.SlotCon)
+        {
+            BaoLoi(400, "Gói commission này không đủ slot cho tác phẩm mới.");
+            return;
+        }
+
+        gio.Add(new DongGioCommission { Ma = Guid.NewGuid(), GoiId = id, TenLuu = goi.Ten, TuyChon = tuyChon });
+        GioCommission.Luu(Session, gio);
+        ChuyenTrang("~/GioCommission.aspx?tb=them");
     }
 }

@@ -24,6 +24,7 @@
                                 <img src='<%#: ResolveUrl(HienThiGoi.Anh(Eval("TenTep"))) %>' alt='<%#: Eval("MoTaAnh") %>' decoding="async" />
                             </a>
                             <figcaption runat="server" visible='<%# HienThiGoi.Nguon(Eval("NguonUrl")).Length > 0 %>'>
+                                <span class="art-title"><%#: Eval("MoTaAnh") %></span>
                                 <a href='<%#: HienThiGoi.Nguon(Eval("NguonUrl")) %>'><%#: Eval("TacGia") %></a>
                                 · <a href='<%#: HienThiGoi.Nguon(Eval("GiayPhepUrl")) %>'>CC BY 4.0</a>
                             </figcaption>

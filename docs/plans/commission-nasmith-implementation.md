@@ -142,6 +142,60 @@ Các ảnh minh họa cách trình bày. Giá và phụ phí lấy từ dữ li�
 - Dùng các biến màu, kiểu nút và form chung cho hai Master Page. Quản trị dùng bảng, bộ lọc và thao tác CRUD rõ ràng theo bố cục PetDream.
 - Tại 1440, 768 và 390 px, lưới gói lần lượt thử với 3, 2 và 1 cột. Điều hướng thu gọn khi thiếu chỗ. Bảng giá và bảng quản trị rộng cuộn trong vùng bảng để phần còn lại của trang vừa màn hình.
 
+### 1.5 Phong cách "Phòng tranh biên tập" (chốt từ F03, 2026-12-02)
+
+Khách là họa sĩ, khó tính về bố cục và màu. Họ sẽ nhìn website như nhìn một bản dàn trang: lệch lưới, ảnh bị cắt sai, màu nền làm lệch màu tranh, chữ thiếu phân cấp đều bị bắt lỗi. Phong cách được chọn là **phòng tranh biên tập**: trang web giống catalog triển lãm hoặc artbook in. Tranh là trung tâm, giao diện lùi về sau, mọi khoảng cách và đường kẻ có quy tắc. Mục này **thay thế các giá trị đề xuất ở bảng "Quy ước giao diện dùng chung"** khi hai bên khác nhau; nền trắng và tím mận ở mục 1.4 vẫn giữ.
+
+**Sáu nguyên tắc (lý do họa sĩ quan tâm)**
+
+| # | Nguyên tắc | Cách làm cụ thể |
+| --- | --- | --- |
+| 1 | **Không làm lệch màu tranh.** Nền màu quanh tranh gây tương phản đồng thời, tranh trông ám tím. | Bỏ nền lavender và gradient quanh ảnh. Tranh đặt trên **passe-partout xám trung tính** `--mat` `#F2F2F0`, viền mảnh `#DEDCD8`. Không bóng đổ màu lên ảnh, không bo góc ảnh quá 4 px. |
+| 2 | **Không cắt sai tranh.** | Thẻ trong lưới dùng một tỉ lệ cố định 4:5 cho mọi gói, `object-fit: cover` với `object-position` giữ vùng mặt/nhân vật. Trang chi tiết và giỏ hiển thị **toàn khung** (`contain`) trên passe-partout, không cắt. |
+| 3 | **Một lưới, một nhịp.** | Lưới 12 cột, rãnh 24 px (16 px dưới 640 px), khoảng cách theo thang 4·8·12·16·24·32·48·64·96. Mọi khối căn theo cùng đường cột; chữ thân căn trái, chỉ phần mở đầu trang chủ căn giữa. Dòng cơ sở 8 px: line-height thân 1.5 (24 px), tiêu đề làm tròn về bội số 8. |
+| 4 | **Chữ có phân cấp như sách.** | Tiêu đề dùng serif biên tập: `"Iowan Old Style", "Palatino Linotype", Cambria, Georgia, serif` (đều có sẵn trên Windows/macOS và đủ dấu tiếng Việt, không tải web font để website vẫn chạy offline). Giao diện và thân bài dùng `"Segoe UI", system-ui, sans-serif`. Thang cỡ 1.25: 12 · 14 · 16 · 20 · 25 · 31 · 39 · 49 · 61 px. Nhãn nhỏ (danh mục, ghi công) viết hoa nhỏ, giãn chữ `.08em`. Giá dùng `font-variant-numeric: tabular-nums lining-nums`, căn phải trong bảng và giỏ để các chữ số thẳng cột. |
+| 5 | **Một điểm nhấn màu.** | 90% là trung tính: chữ than chì `#1F1C24`, chữ phụ `#5E5868`, đường kẻ `#E4E1DC`. Tím mận `#6741B6` chỉ dành cho thao tác: liên kết, nút chính, focus, trang hiện tại. Không dùng tím làm nền trang trí. Trạng thái (còn slot, hết slot, lỗi) luôn có chữ đi kèm màu. |
+| 6 | **Đường kẻ thay cho hiệu ứng.** | Phân tách bằng đường kẻ 1 px, hạn chế bóng đổ (tối đa một bóng rất nhẹ cho thẻ nổi). Bo góc nhỏ và thống nhất: nút/ô nhập 6 px, thẻ 8 px, khung tranh 2 px. Chuyển động 150 ms, tắt khi `prefers-reduced-motion`. |
+
+**Token CSS mới (thay trong `:root`)**
+
+```css
+--paper: #FFFFFF;        /* nền trang */
+--mat: #F2F2F0;          /* passe-partout quanh tranh */
+--ink: #1F1C24;          /* chữ chính */
+--ink-muted: #5E5868;    /* chữ phụ, ≥ 4.5:1 trên nền trắng */
+--rule: #E4E1DC;         /* đường kẻ */
+--frame: #DEDCD8;        /* viền khung tranh */
+--accent: #6741B6;       /* tím mận: chỉ cho thao tác */
+--accent-strong: #533395;
+--ok: #24634E; --ok-bg: #E8F2EC;
+--warn: #7A4B12; --warn-bg: #FBF1E2;
+--error: #8B2C43; --error-bg: #FBECEF;
+--font-display: "Iowan Old Style", "Palatino Linotype", Cambria, Georgia, serif;
+--font-ui: "Segoe UI", system-ui, sans-serif;
+--radius-control: 6px; --radius-card: 8px; --radius-frame: 2px;
+```
+
+Giữ tên biến cũ (`--color-*`, `--radius-input`) làm bí danh trỏ sang token mới cho tới khi mọi trang đã đổi, để không trang nào vỡ giữa chừng.
+
+**Thành phần**
+
+- **Khung tranh**: `figure` có passe-partout `--mat`, đệm 12–24 px theo cỡ khung, viền `--frame`, chú thích kiểu nhãn bảo tàng bên dưới: tên tác phẩm (serif), dòng ghi công nhỏ xám.
+- **Thẻ gói**: ảnh 4:5 trên passe-partout, dưới là nhãn danh mục viết hoa nhỏ, tên gói serif, tóm tắt hai dòng, giá và slot cùng một hàng chân thẻ, giá căn phải.
+- **Nút**: nút chính nền tím chữ trắng; nút phụ chữ tím viền `--rule`; nút nguy hiểm (Xóa) chữ `--error` không nền, chỉ hiện nền khi hover. Mọi nút cao tối thiểu 44 px.
+- **Form**: nhãn trên ô, ô viền `#8C809E`, focus vòng tím 3 px cách 2 px. Lỗi nằm ngay dưới ô với chữ, không chỉ đổi màu.
+- **Bảng giá tiền** (giỏ, tóm tắt): hàng mô tả bên trái, số tiền căn phải tabular, tổng tách bằng đường kẻ đôi mảnh như hóa đơn in.
+
+**Kiểm tra trước khi giao cho khách**
+
+1. Ở 1440, 768 và 390 px: không có cuộn ngang; mép trái của tiêu đề, ảnh và đoạn văn trong cùng một cột trùng nhau.
+2. Không ảnh nào bị bo góc lớn, ám màu nền hoặc bị cắt trên trang chi tiết và giỏ.
+3. Mọi giá trong một cột thẳng hàng chữ số cuối.
+4. Chỉ một màu nhấn trên mỗi màn hình; trạng thái đọc được khi in đen trắng.
+5. Tab qua toàn trang thấy rõ vị trí focus; tương phản chữ đạt WCAG AA.
+
+**Phân công**: phần CSS và tinh chỉnh bố cục theo mục này do **Codex** làm trên `Content/site.css` (một commit riêng, sau khi core F03 xong). Core (C#, SQL, markup `.aspx`) không viết CSS mới, chỉ dùng các class có sẵn và các class móc nối liệt kê ở mục 5.1 để Codex định kiểu.
+
 ---
 
 ## 2. Phạm vi nghiệp vụ
@@ -270,6 +324,48 @@ Thứ tự ưu tiên theo điểm (mục 0): F00–F08 lấy đủ 10 điểm; F
 | F08 | `features/danh-gia` | Khách đánh giá từ đơn đã giao; module **Đánh giá**: danh sách, admin nhập, sửa/duyệt/ẩn, xóa mềm; seed đánh giá đã duyệt cho trang chủ/chi tiết | QT Đánh giá 1,00 (và dữ liệu cho trang chủ) | Có đơn demo `da_giao` hợp lệ để chạy kịch bản đánh giá trước F09. Đủ 4 thao tác quản trị. **Đến đây đủ 10 điểm.** |
 | F09 | `features/ban-giao-dieu-khoan` | Khách duyệt phác thảo/yêu cầu sửa, file bàn giao tải khi đã thanh toán đủ; admin quản lý phiên bản điều khoản; liên hệ có lưu | Không có điểm riêng; module QT dự phòng (Điều khoản) | |
 | F10 | `features/nghiem-thu` | SQL demo 3 vai trò + đơn ở nhiều trạng thái, `docs/demo-acceptance.md` với checklist đúng bảng mục 0, README hoàn chỉnh | Bảo vệ toàn bộ 10 điểm khi trình diễn | Mục 6 đạt. |
+
+### 5.1 F03 — Giỏ commission (chi tiết triển khai)
+
+Nhánh `features/gio-commission` tách từ `features/tai-khoan` vì giỏ cần đăng nhập/CSRF của F02 (F02 chưa vào `develop`). Lấy dòng điểm **Giỏ commission 0,75**.
+
+**Dữ liệu**
+
+| File | Nội dung |
+| --- | --- |
+| `database/007_gio_schema.sql` | Thêm `TUY_CHON.SoLuongToiDa int` (mặc định 1, ràng buộc 1–5). Chỉ khi cột vừa được thêm mới đặt `them-nhan-vat` = 3, nên chạy lại không ghi đè chỉnh sửa. Tạo kiểu bảng `dbo.DanhSachId (Id int PRIMARY KEY)`. |
+| `database/008_gio_procedures.sql` | `sp_GioCommission_GiaHienHanh @GoiIds dbo.DanhSachId READONLY`: bảng 1 là gói đang công khai (tên, danh mục, giá, slot còn, ảnh đại diện); bảng 2 là tùy chọn đang hoạt động của các gói đó (`Id`, `GoiId`, tên, giá thêm, số lượng tối đa). |
+
+**Giỏ trong Session** (`App_Code/GioCommission.cs`, khóa `NaSmith.Gio`)
+
+- Mỗi dòng giỏ là một tác phẩm: mã dòng (GUID), `GoiId`, tên gói lúc thêm (chỉ để hiển thị khi gói bị gỡ) và từ điển `TuyChonId → số lượng`. **Không lưu giá trong Session.**
+- Tối đa 6 dòng. Mỗi gói không được có nhiều dòng hơn số slot còn lại lúc thêm.
+- Mỗi lần mở giỏ, server gọi `sp_GioCommission_GiaHienHanh`, tính `giá gói + Σ(giá thêm × số lượng)` bằng `decimal`. Tùy chọn đã ngừng bị bỏ khỏi dòng, số lượng vượt mức mới bị hạ xuống, kèm thông báo. Gói đã gỡ hoặc dòng vượt số slot còn lại vẫn hiện nhưng có nhãn và không tính vào tạm tính.
+- Kiểm tra phía server cho thêm và sửa: mã gói đang công khai, mỗi trường `tc_<id>` phải là tùy chọn đang hoạt động **của đúng gói đó**, số lượng là số nguyên trong `0..SoLuongToiDa`. Trường lạ hoặc tùy chọn của gói khác → 400, không thay đổi giỏ.
+- Đăng nhập giữ nguyên Session nên giữ nguyên giỏ; `DangNhap.aspx?tiep=gio` quay lại giỏ. Đăng xuất hủy Session nên giỏ được xóa trên máy dùng chung.
+
+**Trang và thao tác**
+
+| Thao tác | Nơi | Chi tiết |
+| --- | --- | --- |
+| Thêm | `ChiTietGoi.aspx` | Form tùy chọn (ô chọn khi tối đa 1, danh sách số lượng khi tối đa > 1), nút **Thêm vào giỏ**. Ẩn nút khi hết slot. Thêm xong chuyển sang giỏ (PRG). |
+| Xem / tạm tính | `GioCommission.aspx` | Mỗi dòng: tranh toàn khung, danh mục, tên gói, giá gói, tùy chọn, thành tiền dòng. Cột tóm tắt: số tác phẩm, tổng giá gói, tổng tùy chọn, **tạm tính**. Giỏ trống có liên kết về bảng giá. |
+| Sửa tùy chọn | `GioCommission.aspx` | Nút **Lưu tùy chọn** từng dòng. |
+| Xóa | `GioCommission.aspx` | Nút **Xóa** từng dòng và **Xóa toàn bộ giỏ**. |
+| Đếm giỏ | `Site.master` | Liên kết **Giỏ (n)** trên thanh điều hướng. |
+
+Mọi POST đi qua `TrangCoCsrf` (`TrangCatalog` kế thừa lớp này từ F03). Sau thao tác thành công chuyển hướng với `?tb=them|luu|xoa|trong`; thông báo là chuỗi cố định, không phản chiếu dữ liệu nhập. F04 thêm nút **Gửi yêu cầu** vào cột tóm tắt.
+
+**Class móc nối cho Codex định kiểu** (markup đã có, CSS chưa có): `nav-cart`, `nav-cart-count`, `option-form`, `option-choice`, `option-choice-price`, `add-to-cart`, `flash`, `flash-success`, `flash-error`, `cart-header`, `cart-layout`, `cart-lines`, `cart-line`, `cart-line-unavailable`, `cart-line-art`, `cart-line-body`, `cart-line-category`, `cart-line-base`, `cart-options`, `cart-line-total`, `cart-line-actions`, `cart-line-warning`, `button-danger`, `cart-summary`, `cart-summary-list`, `cart-summary-total`, `cart-summary-note`, `cart-empty`.
+
+**Nghiệm thu F03**
+
+1. Thêm hai cấu hình khác nhau của cùng một gói: giỏ có hai dòng, tạm tính bằng tổng tay.
+2. Đổi số nhân vật thêm và bỏ một tùy chọn, **Lưu tùy chọn**: thành tiền và tạm tính đổi đúng.
+3. Gửi tay một `tc_<id>` của gói khác hoặc số lượng vượt mức: 400, giỏ không đổi. POST thiếu CSRF: 403.
+4. Đổi giá gói trong database rồi mở lại giỏ: giỏ hiện giá mới.
+5. Đăng nhập khi giỏ có hàng: giỏ còn nguyên. Đăng xuất: giỏ trống.
+6. Xóa từng dòng và xóa toàn bộ: hiện trạng thái giỏ trống.
 
 ---
 

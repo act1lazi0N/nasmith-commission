@@ -56,6 +56,7 @@ public partial class DangNhap : TrangTaiKhoan
         string tiep = Request.QueryString["tiep"];
         if (tiep == "matkhau") return "~/DoiMatKhau.aspx";
         if (tiep == "taikhoan") return "~/TaiKhoan.aspx";
+        if (tiep == "gio") return "~/GioCommission.aspx";
         return XacThucTaiKhoan.LaQuanTri(vaiTro) ? "~/Admin/Default.aspx" : "~/TaiKhoan.aspx";
     }
 }
