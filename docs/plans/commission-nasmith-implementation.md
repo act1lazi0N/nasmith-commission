@@ -194,7 +194,40 @@ Giữ tên biến cũ (`--color-*`, `--radius-input`) làm bí danh trỏ sang t
 4. Chỉ một màu nhấn trên mỗi màn hình; trạng thái đọc được khi in đen trắng.
 5. Tab qua toàn trang thấy rõ vị trí focus; tương phản chữ đạt WCAG AA.
 
-**Phân công**: phần CSS và tinh chỉnh bố cục theo mục này do **Codex** làm trên `Content/site.css` (một commit riêng, sau khi core F03 xong). Core (C#, SQL, markup `.aspx`) không viết CSS mới, chỉ dùng các class có sẵn và các class móc nối liệt kê ở mục 5.1 để Codex định kiểu.
+**Phân công** (cập nhật 2026-12-02): **Codex** (`gpt-6.2-sol`, effort `xhigh`) viết toàn bộ code: SQL, C#, markup và CSS. Claude viết plan, duyệt diff, tự kiểm tra trên LocalDB và IIS Express thật rồi mới commit.
+
+### 1.6 Trang chủ "Triển lãm" (yêu cầu của khách, 2026-12-02)
+
+Trang chủ phải **thật ấn tượng** với một họa sĩ ngay từ màn hình đầu tiên, nhưng vẫn theo mục 1.5: tranh là nhân vật chính, hiệu ứng tiết chế, mọi thứ thẳng lưới. Ý tưởng: bước vào trang chủ giống bước vào phòng triển lãm cá nhân của NaSmith. Mục này **thay phần mở đầu căn giữa ở mục 1.4** cho trang chủ.
+
+Mục chấm điểm: Trang chủ 1,00. Bảng chấm xem bố cục, màu sắc và dữ liệu mẫu đầy đủ. Mọi con số và tranh lấy từ LocalDB, không viết cứng.
+
+**Thứ tự các phần (desktop 1440 px)**
+
+| # | Phần | Bố cục và nội dung | Dữ liệu |
+| --- | --- | --- | --- |
+| 1 | **Hero bất đối xứng** | Lưới 12 cột. Cột trái 5 cột: nhãn nhỏ viết hoa "NaSmith · Commission đang mở" kèm chấm trạng thái, tiêu đề serif rất lớn (61 px trở lên, khoảng 96 px ở 1440) hai dòng với một từ in nghiêng màu tím, đoạn giới thiệu 2–3 câu, hai nút **Xem bảng giá** và **Xem phòng tranh**. Cột phải 7 cột: một tranh nổi bật **treo trên passe-partout** (không cắt, `contain`), bên dưới hoặc bên cạnh là nhãn bảo tàng: tên gói, danh mục, "từ … ₫", liên kết sang gói. Tranh hero không lazy-load, có kích thước giữ chỗ để không nhảy bố cục. | Gói nổi bật đầu tiên còn ảnh; trạng thái nhận đơn. |
+| 2 | **Dải số liệu** | Một hàng 4 ô ngăn bằng đường kẻ mảnh, số serif lớn tabular, nhãn nhỏ: số gói đang nhận, số kiểu tranh, tổng slot còn, giá từ. | `SoGoi`, `SoDanhMuc`, `TongSlotCon`, `GiaTu` từ `sp_Catalog_TrangChu`. |
+| 3 | **Phòng trưng bày** | Lưới tranh kiểu salon 6 tác phẩm mới nhất, kích thước so le: một tranh lớn chiếm 2×2 ô, các tranh còn lại nhỏ hơn, tất cả trên passe-partout cùng màu. Mỗi tranh có nhãn bảo tàng (tên tác phẩm serif, ghi công nhỏ) và dẫn đến gói. Hover: tranh nhích nhẹ, khung đậm lên; không phóng to làm vỡ ảnh. | 6 ảnh portfolio mới nhất (hiện proc lấy 3, tăng lên 6). |
+| 4 | **Mục lục kiểu tranh** | Danh mục trình bày như mục lục sách: số thứ tự 01–05 serif lớn, tên danh mục, mô tả một dòng, số gói, mũi tên. Trên desktop, hover hoặc focus một dòng hiện ảnh đại diện của danh mục ở cột bên cạnh (CSS thuần, không cần JS). | Danh mục + ảnh đầu tiên của gói đầu tiên trong danh mục. |
+| 5 | **Quy trình 4 bước** | Bốn cột đánh số: Chọn gói → Gửi brief và ảnh tham chiếu → Duyệt phác thảo → Nhận file hoàn thiện. Mỗi bước một câu, đường kẻ nối giữa các số. | Nội dung tĩnh, khớp luồng trạng thái mục 2. |
+| 6 | **Gói nổi bật** | Giữ 3 thẻ gói hiện có, theo kiểu thẻ ở mục 1.5. | Như cũ. |
+| 7 | **Đánh giá** | Khung trích dẫn serif lớn, chỉ hiện khi có đánh giá đã duyệt (F08 bổ sung dữ liệu). Chưa có dữ liệu thì ẩn hẳn, không hiện khối trống. | F08. |
+| 8 | **Lời mời cuối trang** | Dải rộng nền trắng, đường kẻ trên và dưới, một câu serif lớn và nút **Đặt commission**, kèm trạng thái slot. | Trạng thái nhận đơn. |
+
+**Chuyển động**: các phần hiện dần (mờ sang rõ, dịch lên 8–12 px, 400–600 ms, so le giữa các tranh) bằng CSS và một đoạn JS nhỏ dùng `IntersectionObserver` gắn class khi phần tử vào khung nhìn. Không có JS thì mọi thứ vẫn hiện đầy đủ. Tắt toàn bộ khi `prefers-reduced-motion: reduce`. Không parallax, không carousel tự chạy, không video nền.
+
+**Màn hình nhỏ**: 768 px xếp hero thành hai tầng (chữ trên, tranh dưới), phòng trưng bày 2 cột. 390 px một cột, tiêu đề hero khoảng 44–48 px, dải số liệu thành lưới 2×2, mục lục không còn ảnh hover. Không cuộn ngang ở cả ba cỡ.
+
+**Dữ liệu cần thêm** (sửa `sp_Catalog_TrangChu` trong `003_catalog_procedures.sql`, không cần cột mới): một bảng số liệu (`SoGoi`, `SoDanhMuc`, `TongSlotCon`, `GiaTu`), ảnh hero, 6 ảnh mới nhất, ảnh đại diện mỗi danh mục. Giữ thứ tự các bảng kết quả hiện có hoặc cập nhật `Default.aspx.cs` cùng lúc. `BangGia` dùng `sp_DanhMuc_DanhSachCongKhai` nên không đổi tập kết quả của proc này; ảnh danh mục lấy trong proc trang chủ.
+
+**Nghiệm thu trang chủ**
+
+1. Ở 1440, 768 và 390 px: màn hình đầu tiên có tiêu đề, nút và một tranh thật. Không cuộn ngang, không nhảy bố cục khi ảnh tải.
+2. Mọi số trong dải số liệu khớp truy vấn trực tiếp trên LocalDB. Đổi slot trong database rồi tải lại thì số đổi theo.
+3. Tranh hero và phòng trưng bày không bị cắt sai, nền quanh tranh là `--mat`, có ghi công.
+4. Tab qua trang thấy rõ focus. Mục lục danh mục dùng được bằng bàn phím. Bật reduced motion thì không còn hiệu ứng.
+5. Hết slot toàn bộ: nhãn trạng thái đổi thành "Tạm đóng nhận commission" và lời mời cuối trang đổi chữ thành **Xem bảng giá**. Khi còn slot, nút **Đặt commission** dẫn đến bảng giá (F04 chưa có trang đặt riêng).
 
 ---
 
