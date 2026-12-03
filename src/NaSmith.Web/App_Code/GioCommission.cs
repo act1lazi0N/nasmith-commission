@@ -58,6 +58,47 @@ public static class GioCommission
     {
         return "tc_" + id.ToString(CultureInfo.InvariantCulture);
     }
+
+    public static HashSet<Guid> CacDongTinhTien(IEnumerable<DongGioCommission> gio, IDictionary<int, GoiTrongGio> bangGia)
+    {
+        return new HashSet<Guid>(gio.GroupBy(dong => dong.GoiId)
+            .Where(nhom => bangGia.ContainsKey(nhom.Key))
+            .SelectMany(nhom => nhom.Take(bangGia[nhom.Key].SlotCon))
+            .Select(dong => dong.Ma));
+    }
+
+    public static decimal CapNhatTuyChon(DongGioCommission dong, GoiTrongGio goi, List<string> canhBao)
+    {
+        var hienHanh = new Dictionary<int, int>();
+        decimal phuPhi = 0;
+        bool daGiam = false;
+        foreach (TuyChonTrongGio tc in goi.TuyChon)
+        {
+            int cu = SoLuongCua(dong, tc.Id);
+            if (cu == 0) continue;
+
+            int sl = Math.Min(cu, tc.SoLuongToiDa);
+            daGiam |= sl < cu;
+            hienHanh.Add(tc.Id, sl);
+            phuPhi += tc.GiaThem * sl;
+        }
+
+        if (canhBao != null)
+        {
+            if (hienHanh.Count < dong.TuyChon.Count)
+                canhBao.Add("Đã bỏ tùy chọn ngừng cung cấp.");
+            if (daGiam)
+                canhBao.Add("Đã giảm số lượng tùy chọn theo giới hạn hiện hành.");
+        }
+        dong.TuyChon = hienHanh;
+        return phuPhi;
+    }
+
+    public static int SoLuongCua(DongGioCommission dong, int tuyChonId)
+    {
+        int sl;
+        return dong.TuyChon.TryGetValue(tuyChonId, out sl) ? sl : 0;
+    }
 }
 
 [Serializable]

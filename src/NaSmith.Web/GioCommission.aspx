@@ -74,6 +74,7 @@
                 <p class="cart-summary-note">Chưa tính: <asp:Literal ID="lit_chua_tinh" runat="server" Mode="Encode" /> tác phẩm</p>
             </asp:PlaceHolder>
             <p class="cart-summary-note">Tạm tính theo giá hiện hành của các tác phẩm còn slot.</p>
+            <a id="lnk_gui_yeu_cau" runat="server" class="button" href="~/DatCommission.aspx" visible="false">Gửi yêu cầu</a>
             <form method="post" id="xoa-gio">
                 <input type="hidden" name="<%= TruongCsrf %>" value="<%: Session[KhoaCsrf] %>" />
                 <button type="submit" class="button button-danger" name="btn_xoa_het" value="1">Xóa toàn bộ giỏ</button>

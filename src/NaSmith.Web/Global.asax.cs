@@ -38,7 +38,9 @@ public partial class UngDung : HttpApplication
         bool quanTri = string.Equals(trang, "~/Admin", StringComparison.OrdinalIgnoreCase)
             || trang.StartsWith("~/Admin/", StringComparison.OrdinalIgnoreCase);
         bool matKhau = LaTrang(trang, "~/DoiMatKhau.aspx");
-        bool canTaiKhoan = quanTri || matKhau || LaTrang(trang, "~/TaiKhoan.aspx") || LaTrang(trang, "~/DangXuat.aspx");
+        bool dat = LaTrang(trang, "~/DatCommission.aspx");
+        bool don = LaTrang(trang, "~/DonCuaToi.aspx") || LaTrang(trang, "~/ChiTietDon.aspx");
+        bool canTaiKhoan = quanTri || matKhau || dat || don || LaTrang(trang, "~/TaiKhoan.aspx") || LaTrang(trang, "~/DangXuat.aspx");
         DanhTinhTaiKhoan taiKhoan = XacThucTaiKhoan.HienTai(Context);
 
         if (canTaiKhoan || taiKhoan != null || LaTrang(trang, "~/DangNhap.aspx") || LaTrang(trang, "~/DangKy.aspx"))
@@ -46,7 +48,7 @@ public partial class UngDung : HttpApplication
 
         if (canTaiKhoan && taiKhoan == null)
         {
-            string tiep = quanTri ? "quantri" : matKhau ? "matkhau" : "taikhoan";
+            string tiep = quanTri ? "quantri" : matKhau ? "matkhau" : dat ? "dat" : don ? "don" : "taikhoan";
             Response.Redirect(VirtualPathUtility.ToAbsolute("~/DangNhap.aspx") + "?tiep=" + tiep, false);
             CompleteRequest();
             return;

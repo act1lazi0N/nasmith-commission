@@ -16,6 +16,7 @@
                 <a id="lnk_trang_chu" runat="server" href="~/Default.aspx">Trang chủ</a>
                 <a id="lnk_bang_gia" runat="server" href="~/BangGia.aspx">Bảng giá &amp; portfolio</a>
                 <a id="lnk_gio" runat="server" class="nav-cart" href="~/GioCommission.aspx">Giỏ <span class="nav-cart-count">(<asp:Literal ID="lit_so_dong_gio" runat="server" Mode="Encode" />)</span></a>
+                <a id="lnk_don_cua_toi" runat="server" href="~/DonCuaToi.aspx" visible="false">Đơn của tôi</a>
                 <a id="lnk_dang_nhap" runat="server" href="~/DangNhap.aspx">Đăng nhập</a>
                 <a id="lnk_tai_khoan" runat="server" href="~/TaiKhoan.aspx" visible="false">Tài khoản</a>
                 <a id="lnk_quan_tri" runat="server" href="~/Admin/Default.aspx" visible="false">Quản trị</a>
@@ -37,6 +38,7 @@
         <div class="container">
             <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
             <a runat="server" href="~/BangGia.aspx">Xem gói commission</a>
+            <a runat="server" href="~/DieuKhoan.aspx">Điều khoản dịch vụ</a>
         </div>
     </footer>
 </body>

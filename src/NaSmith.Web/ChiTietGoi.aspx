@@ -31,6 +31,7 @@
                 <strong><asp:Literal ID="lit_gia" runat="server" Mode="Encode" /></strong>
                 <asp:Label ID="lbl_slot" runat="server" CssClass="slot" />
             </div>
+            <p><a runat="server" href="~/DieuKhoan.aspx">Điều khoản dịch vụ</a></p>
             <p class="detail-description"><asp:Literal ID="lit_mo_ta" runat="server" Mode="Encode" /></p>
 
             <div class="option-form">

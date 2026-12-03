@@ -20,7 +20,11 @@ public partial class TrangGioCommission : TrangCatalog
             case "luu": lit_thong_bao.Text = "Đã lưu tùy chọn."; break;
             case "xoa": lit_thong_bao.Text = "Đã xóa tác phẩm khỏi giỏ."; break;
             case "trong": lit_thong_bao.Text = "Đã xóa toàn bộ giỏ."; break;
+            case "het_slot": lit_thong_bao.Text = "Không đủ slot cho tác phẩm trong yêu cầu. Hãy kiểm tra lại giỏ."; break;
+            case "gia_doi": lit_thong_bao.Text = "Giá hoặc tùy chọn đã thay đổi. Hãy xem lại tạm tính trước khi gửi."; break;
         }
+        if (Request.QueryString["tb"] == "het_slot" || Request.QueryString["tb"] == "gia_doi")
+            pnl_thong_bao.CssClass = "flash flash-error";
         pnl_thong_bao.Visible = lit_thong_bao.Text.Length > 0;
         pnl_gio_trong.Visible = gio.Count == 0;
         if (gio.Count > 0)
@@ -93,24 +97,21 @@ public partial class TrangGioCommission : TrangCatalog
     private void HienThiGio(List<DongGioCommission> gio)
     {
         var bangGia = new DAO_GIO_COMMISSION().GiaHienHanh(gio.Select(dong => dong.GoiId));
-        var soDongTheoGoi = new Dictionary<int, int>();
+        var dongTinhTien = GioCommission.CacDongTinhTien(gio, bangGia);
         decimal tongGoi = 0, tongTuyChon = 0;
 
         var cacDong = gio.Select(dong =>
         {
             GoiTrongGio goi;
             bool congKhai = bangGia.TryGetValue(dong.GoiId, out goi);
-            int daCo;
-            soDongTheoGoi.TryGetValue(dong.GoiId, out daCo);
-            soDongTheoGoi[dong.GoiId] = daCo + 1;
-            bool tinhTien = congKhai && daCo < goi.SlotCon;
+            bool tinhTien = dongTinhTien.Contains(dong.Ma);
             var canhBao = new List<string>();
             decimal giaGoi = 0, giaTuyChon = 0;
 
             if (congKhai)
             {
                 giaGoi = goi.Gia;
-                giaTuyChon = CapNhatTuyChon(dong, goi, canhBao);
+                giaTuyChon = GioCommission.CapNhatTuyChon(dong, goi, canhBao);
                 if (!tinhTien)
                     canhBao.Add("Không còn slot cho tác phẩm này. Dòng này không tính vào tạm tính.");
             }
@@ -141,7 +142,7 @@ public partial class TrangGioCommission : TrangCatalog
                 LuaChon = congKhai ? goi.TuyChon.Select(tc => new
                 {
                     TuyChon = tc,
-                    SoLuong = SoLuongCua(dong, tc.Id),
+                    SoLuong = GioCommission.SoLuongCua(dong, tc.Id),
                     TienTo = ma + "-"
                 }).ToArray() : null
             };
@@ -151,6 +152,7 @@ public partial class TrangGioCommission : TrangCatalog
         rpt_dong.DataSource = cacDong;
         rpt_dong.DataBind();
         int soTinhTien = cacDong.Count(dong => dong.TinhTien);
+        lnk_gui_yeu_cau.Visible = soTinhTien > 0;
         int soChuaTinh = cacDong.Length - soTinhTien;
         lit_so_dong.Text = soTinhTien.ToString(CultureInfo.InvariantCulture);
         lit_chua_tinh.Text = soChuaTinh.ToString(CultureInfo.InvariantCulture);
@@ -161,35 +163,4 @@ public partial class TrangGioCommission : TrangCatalog
         pnl_gio.Visible = true;
     }
 
-    private static decimal CapNhatTuyChon(DongGioCommission dong, GoiTrongGio goi, List<string> canhBao)
-    {
-        int soTuyChonCu = dong.TuyChon.Count;
-        var hienHanh = new Dictionary<int, int>();
-        decimal phuPhi = 0;
-        bool daGiam = false;
-
-        foreach (TuyChonTrongGio tc in goi.TuyChon)
-        {
-            int cu = SoLuongCua(dong, tc.Id);
-            if (cu == 0) continue;
-
-            int sl = Math.Min(cu, tc.SoLuongToiDa);
-            daGiam |= sl < cu;
-            hienHanh.Add(tc.Id, sl);
-            phuPhi += tc.GiaThem * sl;
-        }
-
-        if (hienHanh.Count < soTuyChonCu)
-            canhBao.Add("Đã bỏ tùy chọn ngừng cung cấp.");
-        if (daGiam)
-            canhBao.Add("Đã giảm số lượng tùy chọn theo giới hạn hiện hành.");
-        dong.TuyChon = hienHanh;
-        return phuPhi;
-    }
-
-    private static int SoLuongCua(DongGioCommission dong, int tuyChonId)
-    {
-        int sl;
-        return dong.TuyChon.TryGetValue(tuyChonId, out sl) ? sl : 0;
-    }
 }
