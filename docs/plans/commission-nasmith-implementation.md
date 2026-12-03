@@ -494,6 +494,61 @@ Góp ý của khách sau mỗi buổi được ghi vào plan dưới mục "yêu
 
 Nghiệm thu hướng dẫn: một người chưa từng mở dự án làm theo từ bước 1 đến bước 6 trên máy sạch mà không cần hỏi thêm; mọi ảnh chụp khớp giao diện hiện tại.
 
+### 5.4 F05 — Quản trị danh mục và gói commission (chi tiết triển khai)
+
+Nhánh `features/quan-tri-danh-muc-goi` tách từ `features/dat-commission`. Lấy các dòng điểm **QT Danh mục 1,00 + QT Gói commission 1,00 + Bố cục và màu sắc quản trị 0,25**, đồng thời làm rõ **Phân quyền 0,25** (staff không sửa giá). Đây là mốc **Demo 2** (mục 5.3). Áp dụng mẫu LTWEB ở mục 1.3: `GridView` có `DataKeyNames`, `DropDownList` danh mục hiển thị tên và dùng ID làm giá trị, nạp trong `!IsPostBack`, kiểm tra lại ID danh mục phía server khi lưu.
+
+**Phân quyền** (kiểm tra ở trang **và** trong procedure qua tham số `@NguoiThucHienId`, procedure tự đọc vai trò từ `TAI_KHOAN`):
+
+| Thao tác | admin | staff |
+| --- | --- | --- |
+| Danh mục: danh sách / thêm / sửa / xóa mềm | Có | Có |
+| Gói: danh sách, sửa mô tả, ảnh, tùy chọn (trừ giá), slot, nổi bật, hiển thị | Có | Có |
+| Gói: thêm mới, đổi `Gia`, đổi `GiaThem` của tùy chọn, thêm tùy chọn có giá, xóa mềm gói | Có | **Không**. Ô giá chỉ đọc trên form; nếu gửi tay giá khác thì procedure ném lỗi, trang trả 403 và không lưu gì. |
+
+**Dữ liệu**
+
+| File | Nội dung |
+| --- | --- |
+| `database/012_quan_tri_catalog_schema.sql` | `GOI_COMMISSION.MoTa` nới thành `nvarchar(4000)` vì giờ chứa HTML đã lọc. Thêm `PhienBan int NOT NULL DEFAULT 1` và `NgayCapNhat` cho `DANH_MUC` và `GOI_COMMISSION` (khóa lạc quan khi sửa). Thêm `ANH_PORTFOLIO.TaiLen bit DEFAULT 0` để phân biệt ảnh seed (tệp đã commit) với ảnh quản trị tải lên. Thêm kiểu bảng `dbo.TuyChonQuanTri (Id int NULL, Ma, Ten, GiaThem, SoLuongToiDa, ThuTu, HoatDong)` và `dbo.AnhQuanTri (Id int NULL, TenTep, MoTaAnh, TacGia, ThuTu)` nếu cần. Chạy lại an toàn. |
+| `database/013_quan_tri_catalog_procedures.sql` | `sp_QT_DanhMuc_DanhSach` (tìm theo tên, lọc hoạt động, kèm số gói), `sp_QT_DanhMuc_Lay`, `sp_QT_DanhMuc_Luu` (thêm khi Id NULL, sửa khi có Id + `PhienBan`; `Ma` duy nhất), `sp_QT_DanhMuc_Xoa` (xóa mềm; từ chối khi còn gói chưa xóa, báo số gói). `sp_QT_Goi_DanhSach` (tìm tên/mã, lọc danh mục, lọc trạng thái hiển thị/ẩn/hết slot, sắp xếp, phân trang 10, kèm ảnh đại diện, slot còn), `sp_QT_Goi_Lay` (gói + tùy chọn + ảnh), `sp_QT_Goi_Luu` (một giao dịch: gói, danh sách tùy chọn qua TVP gồm thêm/sửa/ngừng, danh sách ảnh gồm thứ tự/mô tả/xóa; kiểm tra danh mục còn hoạt động; `SoSlot` ≥ `SoSlotDangDung`; staff đổi giá → lỗi; `PhienBan` lệch → lỗi; trả về tên tệp ảnh đã gỡ để xóa tệp tải lên), `sp_QT_Goi_Xoa` (xóa mềm, admin; gói còn đơn đang mở vẫn xóa được vì đơn đã chụp giá, nhưng báo số đơn đang mở trong thông báo xác nhận), `sp_QT_TongQuan` (số danh mục, gói đang hiển thị, slot còn, đơn `cho_xac_nhan`, đơn đang vẽ, 5 đơn mới nhất). Mã lỗi `53001`–`53009`, mỗi mã một thông báo tiếng Việt cố định. |
+
+**Mô tả gói bằng FreeTextBox 3.1.6** (`lib/README.md`)
+
+- Chỉ ô **Mô tả** trong `Admin/GoiSua.aspx` dùng `FTB:FreeTextBox`, `ValidateRequestMode="Disabled"` trên riêng control này. Thanh công cụ: `Bold,Italic,Underline|BulletedList,NumberedList|CreateLink,Unlink|RemoveFormat|Undo,Redo`. Không bật HTML mode, không bật image gallery.
+- Chuyển từ GemWorld (cùng chủ dự án, `F:\Process in University\Project\gemworld\src\GemWorld.Web`): `App_Code/HtmlAnToan.cs` (lọc HTML theo danh sách cho phép: `p, br, strong, b, em, i, u, ul, ol, li, a[href http/https/mailto, rel="noopener nofollow"]`), `App_Code/TrinhSoanThao.cs` (đánh dấu lại trình duyệt để FTB 2006 hiện thanh công cụ trên Chrome/Edge), `Scripts/ftb-tuong-thich.js`. Đổi tên/không gian cho khớp NaSmith, giữ nguyên logic đã kiểm chứng.
+- Lọc khi **lưu** và khi **hiển thị** ở `ChiTietGoi.aspx`. Mô tả seed hiện là văn bản thuần: khi hiển thị, chuỗi không có thẻ được encode và tách đoạn theo dòng trống. Mô tả rỗng sau khi lọc → lỗi "Nhập mô tả". Giới hạn 4000 ký tự sau khi lọc.
+
+**Ảnh portfolio tải lên**
+
+- Tối đa 6 ảnh mỗi gói, JPEG/PNG ≤ 5 MB, cạnh dài ≤ 6000 px. Dùng lại `XuLyAnhDon` để kiểm tra chữ ký và mã hóa lại, thu về cạnh dài tối đa 1600 px, lưu JPEG, **đóng dấu "Ảnh mẫu · NaSmith"** như ảnh seed.
+- Lưu ở `Images/portfolio/tai-len/<GUID>.jpg` (thêm vào `.gitignore`), phục vụ tĩnh như ảnh seed. `HienThiGoi.Anh` nhận cả tên seed và tên GUID (GUID → thư mục `tai-len/`). Bắt buộc **Mô tả ảnh** (alt), tác giả mặc định "NaSmith".
+- Gỡ ảnh tải lên thì xóa tệp sau khi giao dịch thành công; gỡ ảnh seed chỉ xóa dòng, không xóa tệp đã commit.
+
+**Trang**
+
+| Trang | Nội dung |
+| --- | --- |
+| `Admin/Admin.master` | Sidebar theo mục 1.5: wordmark, nhóm **Tổng quan / Danh mục / Gói commission**, nhóm tài khoản (Hồ sơ, Xem website, Đăng xuất), tên và vai trò người dùng. Mục hiện tại `aria-current`. Thêm module F06–F08 sau, không hiện mục chưa làm. Trên 390 px sidebar thành thanh điều hướng trên cùng, cuộn ngang trong khung riêng. Master có code-behind để đặt `aria-current` và tên người dùng. |
+| `Admin/Default.aspx` | Dashboard: 4 ô số liệu (gói đang nhận, tổng slot còn, đơn chờ xác nhận, đơn đang vẽ) từ `sp_QT_TongQuan`, bảng 5 đơn mới nhất (mã, khách, trạng thái có chữ, tổng), lối tắt **Thêm gói** (chỉ admin) và **Thêm danh mục**. |
+| `Admin/DanhMuc.aspx` | `GridView` (`DataKeyNames="Id"`): thứ tự, tên, mã, mô tả, số gói, trạng thái; ô tìm kiếm; nút **Thêm danh mục**; mỗi dòng **Sửa** và **Xóa** (POST, hỏi xác nhận, thông báo kết quả cố định qua `?tb=`). Danh sách trống có thông báo. |
+| `Admin/DanhMucSua.aspx[?id=]` | Form thêm/sửa: tên (bắt buộc ≤ 100), mã (tự sinh từ tên bỏ dấu nếu để trống, chỉ `a-z0-9-`), mô tả (≤ 300), thứ tự, hoạt động. Lỗi dưới từng ô. Lưu xong về danh sách `?tb=luu`. |
+| `Admin/Goi.aspx` | `GridView` phân trang: ảnh đại diện nhỏ trên passe-partout, tên + mã, danh mục, giá (tabular, căn phải), slot đang dùng/tổng, nổi bật, trạng thái; lọc danh mục (`DropDownList` theo ID), trạng thái, tìm kiếm; **Thêm gói** (admin); **Sửa**, **Xóa** (admin), **Xem trang khách**. |
+| `Admin/GoiSua.aspx[?id=]` | Form chia nhóm: *Thông tin* (danh mục, tên, mã, tóm tắt ≤ 240, mô tả FreeTextBox), *Giá và slot* (giá, số slot, đang dùng chỉ đọc, nổi bật, hiển thị), *Tùy chọn* (bảng sửa trực tiếp: tên, giá thêm, số lượng tối đa 1–5, thứ tự, đang bán; thêm dòng; ngừng bán thay cho xóa cứng), *Ảnh portfolio* (lưới ảnh hiện có, sửa mô tả/thứ tự, tích gỡ; tải thêm ảnh). Một nút **Lưu gói** lưu tất cả trong một giao dịch. Staff thấy ô giá chỉ đọc và chú thích lý do. |
+
+Mọi trang quản trị kế thừa `TrangCoCsrf` (form Web Forms dùng `ViewStateUserKey`), kiểm tra vai trò phía server, chuyển hướng sau POST thành công. Sửa đè do hai người cùng mở form (`PhienBan` lệch) → hiện thông báo "Dữ liệu vừa được người khác cập nhật, hãy tải lại", không ghi đè.
+
+**Nghiệm thu F05**
+
+1. Danh mục: thêm, sửa, xóa mềm một danh mục trống; xóa danh mục còn gói bị từ chối kèm số gói. Danh mục ẩn không còn ở bảng giá công khai.
+2. Gói (admin): thêm gói mới với danh mục hợp lệ, 2 tùy chọn, 2 ảnh tải lên; gói hiện ngay trong danh sách quản trị, bảng giá, chi tiết gói (mô tả định dạng đậm/danh sách hiển thị đúng) và thêm vào giỏ được.
+3. Sửa gói: đổi giá, ngừng một tùy chọn, gỡ một ảnh, đổi thứ tự ảnh. Giỏ đang có gói đó hiện giá mới và bỏ tùy chọn đã ngừng (đúng logic F03). `SoSlot` nhỏ hơn số slot đang dùng bị từ chối.
+4. Xóa mềm gói: biến mất khỏi trang khách, đơn cũ vẫn xem được với giá đã chụp.
+5. Staff: vào được danh mục và gói, không thấy nút thêm/xóa gói; gửi tay giá mới → 403, giá trong database không đổi. Khách vào `/Admin/*` bị chặn.
+6. Mô tả chứa `<script>`, `<img onerror>`, `javascript:` link, `style` → bị lọc khi lưu và khi hiển thị. Thanh công cụ FreeTextBox hiện và dùng được trên Chrome/Edge.
+7. Hai tab cùng sửa một gói: tab lưu sau nhận thông báo xung đột, dữ liệu tab trước giữ nguyên. POST thiếu CSRF → 403.
+8. Toàn bộ truy cập dữ liệu đi qua `DAO_CoSo` → `SqlDataAccess`. 1440, 768, 390 px không cuộn ngang trang; bảng quản trị cuộn ngang trong khung riêng nếu chật.
+
 ---
 
 ## 6. Nghiệm thu
