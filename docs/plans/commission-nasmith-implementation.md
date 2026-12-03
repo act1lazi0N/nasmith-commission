@@ -400,6 +400,67 @@ Mọi POST đi qua `TrangCoCsrf` (`TrangCatalog` kế thừa lớp này từ F03
 5. Đăng nhập khi giỏ có hàng: giỏ còn nguyên. Đăng xuất: giỏ trống.
 6. Xóa từng dòng và xóa toàn bộ: hiện trạng thái giỏ trống.
 
+### 5.2 F04 — Gửi yêu cầu và theo dõi đơn (chi tiết triển khai)
+
+Nhánh `features/dat-commission` tách từ `features/gio-commission` (F03 chưa vào `develop`). Lấy dòng điểm **Module khách 4 — Gửi yêu cầu + xem đơn của tôi 0,75**, đồng thời làm sẵn **Điều khoản dịch vụ** làm module khách dự phòng. Theo mục 7, dùng giá trị mặc định: cọc 50% (làm tròn lên đến đồng), 2 lượt sửa mỗi đơn, thanh toán chuyển khoản do admin xác nhận, chỉ theo dõi trên web.
+
+**Mô hình đơn**: một lần **Gửi yêu cầu** tạo **một** đơn `NS000001` chứa mọi tác phẩm đang tính tiền trong giỏ (giống `DON_HANG` + chi tiết của PetDream), dùng **một** brief, tối đa 5 ảnh tham chiếu và một luồng trạng thái (mục 2). Mỗi tác phẩm giữ một slot của gói tương ứng. Slot bị chiếm khi đơn ở `cho_xac_nhan` … `cho_thanh_toan`. Slot được trả khi đơn chuyển sang `tu_choi`, `da_huy` hoặc `da_giao`. Giá gói và giá tùy chọn được **chụp lại** vào chi tiết đơn lúc đặt. Đổi giá sau đó không làm đổi đơn cũ.
+
+**Dữ liệu**
+
+| File | Nội dung |
+| --- | --- |
+| `database/009_don_schema.sql` | Các bảng `DIEU_KHOAN` (Id, PhienBan nvarchar(20) duy nhất, TieuDe, NgayHieuLuc date, TrangThai `nhap`/`ap_dung`/`luu_tru`, NgayTao; chỉ mục lọc duy nhất bảo đảm chỉ một bản `ap_dung`), `DIEU_KHOAN_MUC` (DieuKhoanId, ThuTu, TieuDe, NoiDung văn bản thuần), `DON_COMMISSION` (Id, `Ma` tính từ Id dạng `NS` + 6 chữ số, persisted, duy nhất; TaiKhoanId; MaYeuCau uniqueidentifier, duy nhất theo `(TaiKhoanId, MaYeuCau)`; TrangThai có CHECK đủ 9 giá trị ở mục 2; TieuDe nvarchar(120); Brief nvarchar(4000); LienHeThem nvarchar(200) null; HanMongMuon date null; TongTien, TienCoc decimal(18,0); SoLuotSuaCon int mặc định 2; DieuKhoanId; NgayDongY; NgayTao; NgayCapNhat; KhachXemLuc null; PhienBan int ≥ 1; LuuTru bit mặc định 0 cho F07), `CHI_TIET_DON` (DonId, STT, GoiId, TenGoi và TenDanhMuc chụp lại, GiaGoi, ThanhTien), `CHI_TIET_TUY_CHON` (ChiTietId, TuyChonId, TenTuyChon chụp lại, GiaThem, SoLuong), `ANH_THAM_CHIEU` (DonId, TenTep GUID duy nhất, TenGoc, LoaiNoiDung, KichThuoc, ThuTu), `LICH_SU_TRANG_THAI` (DonId, TrangThaiCu null, TrangThaiMoi, NguoiDoiId null, GhiChu null, ThoiDiem), `TIEN_DO` (DonId, TieuDe, GhiChu, TenTepAnh null, NguoiDangId, ThoiDiem, HienThi bit, NgaySua null), `THANH_TOAN` (DonId, Loai `coc`/`con_lai`, SoTien, MaChuyenKhoan, NguoiXacNhanId, ThoiDiem; F07 mới ghi, F04 chỉ đọc để hiện số đã trả). Kiểu bảng `dbo.DongDatDon (STT, GoiId)`, `dbo.TuyChonDatDon (STT, TuyChonId, SoLuong)`, `dbo.AnhDatDon (ThuTu, TenTep, TenGoc, LoaiNoiDung, KichThuoc)`. Mọi khóa ngoại và CHECK có tên; chạy lại an toàn. |
+| `database/010_dieu_khoan_seed.sql` | Phiên bản `1.0` đang áp dụng, 8 mục: phạm vi dịch vụ, quy trình và thời gian, đặt cọc và thanh toán, số lượt sửa, hủy và hoàn cọc, quyền sử dụng (cá nhân / thương mại), nội dung từ chối nhận vẽ, bảo mật thông tin. Ghi rõ đây là nội dung mẫu cho đồ án. Chỉ chèn khi chưa có phiên bản `1.0`. |
+| `database/011_don_procedures.sql` | `sp_DieuKhoan_Lay @Id int = NULL` (NULL lấy bản đang áp dụng; có Id chỉ trả bản `ap_dung`/`luu_tru`, không lộ bản nháp). `sp_DonCommission_Tao` (mô tả bên dưới). `sp_DonCommission_DanhSachCuaToi @TaiKhoanId, @Trang, @KichThuoc` (mã, ngày, số tác phẩm, tổng, trạng thái, cờ `CoCapNhatMoi` = có `TIEN_DO` hiển thị sau `KhachXemLuc`, tổng số đơn). `sp_DonCommission_ChiTietCuaToi @TaiKhoanId, @Ma` (đơn, dòng, tùy chọn, ảnh tham chiếu, lịch sử, tiến độ đang hiển thị, tổng đã thanh toán; không phải chủ đơn → không trả dòng nào) và cập nhật `KhachXemLuc`. `sp_DonCommission_KhachHuy @TaiKhoanId, @Ma, @PhienBan`. `sp_AnhThamChieu_Lay @Id, @TaiKhoanId, @LaQuanTri` (chỉ trả tệp khi là chủ đơn hoặc admin/staff). |
+| `database/demo/002_don_demo.sql` | Chạy sau `001_tai_khoan_demo.sql`. Tạo cho `demo-khach@nasmith.test` **9 đơn, mỗi trạng thái một đơn**, dùng `MaYeuCau` GUID cố định để chạy lại không trùng. Mỗi đơn có lịch sử trạng thái lùi ngày hợp lý từ `cho_xac_nhan` tới trạng thái hiện tại (người đổi là `demo-admin`). Đơn `dang_phac_thao` có 3 cập nhật `TIEN_DO`, các đơn từ `cho_duyet_phac_thao` trở đi có 1–2 cập nhật. Đơn đã qua bước cọc có dòng `THANH_TOAN` cọc; đơn `da_giao` có thêm dòng còn lại (dùng cho F08). Chỉ cộng `SoSlotDangDung` cho đơn mới chèn ở trạng thái chiếm slot, và báo lỗi rõ nếu gói hết slot thay vì vượt `SoSlot`. Không có ảnh tham chiếu/WIP trong demo (thư mục tải lên không commit). |
+
+**`sp_DonCommission_Tao`** — tham số: `@TaiKhoanId`, `@MaYeuCau`, `@TieuDe`, `@Brief`, `@LienHeThem`, `@HanMongMuon`, `@DieuKhoanId`, `@DongY bit`, `@TongDaXem decimal(18,0)`, `@Dong dbo.DongDatDon`, `@TuyChon dbo.TuyChonDatDon`, `@Anh dbo.AnhDatDon`. Trong **một giao dịch** (`SET XACT_ABORT ON`):
+
+1. Nếu `(TaiKhoanId, MaYeuCau)` đã có đơn → trả về đơn đó, không tạo thêm (**chống gửi lặp**: bấm hai lần, F5 sau POST, hai tab).
+2. Tài khoản phải đang hoạt động và có vai trò `khach`. `@DongY = 1` và `@DieuKhoanId` phải là bản đang `ap_dung`, nếu không → `THROW 52003`.
+3. Khóa các gói liên quan bằng `UPDLOCK, HOLDLOCK` theo thứ tự Id. Gói phải đang công khai. Số dòng của mỗi gói phải ≤ `SoSlot - SoSlotDangDung`, nếu không → `THROW 52001` (**hai khách tranh slot cuối: người sau nhận lỗi hết slot**).
+4. Mọi tùy chọn phải đang hoạt động, thuộc đúng gói của dòng, số lượng trong `1..SoLuongToiDa`, nếu không → `THROW 52004`. Số dòng 1–6, số ảnh 0–5.
+5. Tính lại tổng từ giá hiện hành. Khác `@TongDaXem` → `THROW 52002` (**báo giá đổi**).
+6. Chèn đơn ở `cho_xac_nhan`, `TienCoc = CEILING(TongTien / 2)`, chi tiết, tùy chọn, ảnh, một dòng lịch sử `NULL → cho_xac_nhan`. Tăng `SoSlotDangDung`. Trả `Id`, `Ma`.
+
+`sp_DonCommission_KhachHuy`: khóa đơn, kiểm tra chủ đơn (không phải → `THROW 52005`), `PhienBan` khớp và trạng thái là `cho_xac_nhan`/`cho_dat_coc` và chưa có thanh toán (không → `THROW 52006`). Chuyển `da_huy`, tăng `PhienBan`, trả slot từng gói, ghi lịch sử với người đổi là khách, trong cùng giao dịch.
+
+**Ảnh tham chiếu**
+
+- Tối đa 5 ảnh, chỉ JPEG/PNG, mỗi ảnh ≤ 5 MB, cạnh dài ≤ 6000 px. Kiểm tra chữ ký tệp, rồi mở bằng `System.Drawing` (`validateImageData: true`) và **mã hóa lại** sang cùng định dạng để bỏ metadata và nội dung lạ. Không tin phần mở rộng hay `ContentType` của trình duyệt.
+- Lưu tại `App_Data/Uploads/tham-chieu/<GUID>.<jpg|png>` (đã nằm trong `.gitignore`). Nếu procedure lỗi thì xóa các tệp vừa ghi.
+- Phục vụ qua `AnhThamChieu.ashx?id=<Id>`: chỉ chủ đơn hoặc admin/staff, còn lại trả 404. Gửi `Content-Type` theo định dạng đã lưu, `X-Content-Type-Options: nosniff`, `Cache-Control: private`.
+- `Web.config`: `<location path="DatCommission.aspx">` nâng `maxRequestLength` lên 30 MB và `requestLimits maxAllowedContentLength` tương ứng; nơi khác giữ mặc định.
+
+**Trang và thao tác**
+
+| Trang | Quyền | Nội dung |
+| --- | --- | --- |
+| `DatCommission.aspx` | Đăng nhập, vai trò `khach` (admin/staff thấy thông báo không đặt được). Chưa đăng nhập → `DangNhap.aspx?tiep=dat`. Giỏ trống hoặc không còn dòng tính tiền → về giỏ. | Bố cục mục 1.4 dòng 2: trên desktop, cột tóm tắt (tranh nhỏ trên passe-partout, tên gói, tùy chọn, tổng, cọc 50%) và 4 bước đặt tranh nằm cạnh form. Trên điện thoại xếp thành một cột. Form gồm: Tiêu đề yêu cầu (bắt buộc, ≤ 120), Brief (bắt buộc, 30–4000 ký tự, có bộ đếm), Hạn mong muốn (tùy chọn, ≥ hôm nay + 7 ngày), Liên hệ thêm (tùy chọn, ≤ 200), ảnh tham chiếu (`multiple`, hiện xem trước bằng JS nếu có), ô **Tôi đã đọc và đồng ý Điều khoản dịch vụ** có liên kết đến đúng phiên bản, nút **Gửi yêu cầu**. Lỗi hiện dưới từng ô kèm chữ. Khi lỗi, giữ lại chữ đã nhập và nhắc chọn lại ảnh. Trường ẩn: `ma_yeu_cau` (GUID giữ trong Session `NaSmith.DatDon`, đổi sau khi đặt thành công), `tong_da_xem`, `dieu_khoan_id`. JS vô hiệu nút sau lần bấm đầu (máy chủ vẫn là lớp chặn chính). |
+| sau khi gửi | | Thành công: xóa giỏ, chuyển đến `ChiTietDon.aspx?ma=NS…&tb=da_gui`. `52001`/`52002`: giữ giỏ, chuyển về `GioCommission.aspx?tb=het_slot|gia_doi`. Giỏ hiện thông báo cố định tương ứng. `52003`: hiện lại form với thông báo điều khoản vừa cập nhật. |
+| `DonCuaToi.aspx` | Đăng nhập | Bảng/thẻ đơn mới nhất trước: mã, ngày đặt, số tác phẩm, tổng, nhãn trạng thái (chữ + màu), nhãn **Có cập nhật mới**. Phân trang 10 đơn. Chưa có đơn: thông báo kèm liên kết bảng giá. |
+| `ChiTietDon.aspx?ma=` | Chủ đơn; đơn của người khác hoặc mã sai → 404 | Thanh bước 7 giai đoạn chính (`cho_xac_nhan` → `da_giao`). Bước đã qua có ngày giờ từ lịch sử, bước hiện tại tô màu. Với `tu_choi`/`da_huy`, hiện dải trạng thái kết thúc kèm ngày. Bên dưới là **dòng thời gian tiến độ** (mới nhất trước: tiêu đề, ghi chú, ảnh WIP nếu có, thời điểm), các tác phẩm và tùy chọn theo giá đã chụp, brief, ảnh tham chiếu (thu nhỏ, mở toàn khung), tiền (tổng, cọc, đã thanh toán, còn lại), số lượt sửa còn, liên kết phiên bản điều khoản đã đồng ý. **Hướng dẫn chuyển khoản** hiện ở `cho_dat_coc` (số tiền cọc) và `cho_thanh_toan` (số còn lại), nội dung chuyển khoản `NS000001 COC` hoặc `NS000001 CONLAI`. Thông tin ngân hàng lấy từ `appSettings` (`NaSmith.NganHang`, `NaSmith.SoTaiKhoan`, `NaSmith.ChuTaiKhoan`), giá trị mẫu ghi rõ là dữ liệu demo. Nút **Hủy đơn** (POST, CSRF, gửi kèm `PhienBan`) chỉ hiện khi được phép, có bước xác nhận. |
+| `DieuKhoan.aspx[?id=]` | Công khai | Bản đang áp dụng (hoặc bản cũ theo `id`): phiên bản, ngày hiệu lực, mục lục và các mục. Nội dung HTML-encode, xuống dòng thành đoạn. |
+| `AnhThamChieu.ashx` | Như trên | |
+
+**Chỗ nối với trang cũ**: `GioCommission.aspx` thêm nút chính **Gửi yêu cầu** trong cột tóm tắt (ẩn khi không có dòng tính tiền) và hai thông báo `het_slot`, `gia_doi`. `Site.master` thêm **Đơn của tôi** khi đã đăng nhập và liên kết **Điều khoản dịch vụ** ở footer. `ChiTietGoi.aspx` thêm liên kết điều khoản gần giá. `DangNhap.aspx` nhận `tiep=dat` và `tiep=don`. `nap-database.ps1` in thêm số đơn và số phiên bản điều khoản. README bổ sung bước demo đơn.
+
+Mọi POST đi qua `TrangCoCsrf`. Thông báo là chuỗi cố định, không phản chiếu dữ liệu nhập. Truy vấn bằng stored procedure có tham số. Giao diện theo mục 1.5: tím chỉ cho thao tác, trạng thái luôn có chữ, số tiền tabular căn phải, ảnh `contain` trên passe-partout.
+
+**Nghiệm thu F04**
+
+1. Giỏ có 2 tác phẩm → **Gửi yêu cầu** với brief và 2 ảnh: tạo một đơn `NS…` ở `cho_xac_nhan`, giỏ trống, `SoSlotDangDung` của từng gói tăng đúng, chi tiết đơn hiện đủ ảnh và giá đã chụp.
+2. Không tích điều khoản (kể cả gửi tay `dong_y` rỗng): không tạo đơn. Gửi tay `dieu_khoan_id` cũ: báo điều khoản đã cập nhật.
+3. Một gói còn 1 slot, hai khách gửi cùng lúc (hai phiên): chỉ một đơn thành công, người còn lại về giỏ với thông báo hết slot; `SoSlotDangDung` không vượt `SoSlot`.
+4. Đổi giá gói sau khi mở form rồi gửi: không tạo đơn, về giỏ với thông báo giá đổi và giá mới.
+5. Bấm gửi hai lần / F5 sau khi gửi: chỉ một đơn.
+6. Tải lên tệp `.exe` đổi tên `.jpg`, ảnh > 5 MB, 6 ảnh: bị từ chối, không tạo đơn và không để lại tệp.
+7. Khách B mở `ChiTietDon.aspx?ma=` hoặc `AnhThamChieu.ashx?id=` của khách A: 404. POST thiếu CSRF: 403.
+8. Hủy đơn ở `cho_xac_nhan`: chuyển `da_huy`, slot được trả, lịch sử có dòng hủy. Đơn `dang_phac_thao` không có nút hủy, gửi tay thì bị từ chối.
+9. Sau `nap-database.cmd -Demo`: `demo-khach` có 9 đơn, đủ mọi trạng thái; đơn `dang_phac_thao` có thanh bước và 3 cập nhật tiến độ; chạy lại lần hai không trùng dữ liệu và không đổi slot.
+10. 1440, 768 và 390 px: không cuộn ngang. Thanh bước đọc được trên điện thoại (dọc hoặc cuộn trong khung riêng). Tab qua form thấy rõ focus.
+
 ---
 
 ## 6. Nghiệm thu
