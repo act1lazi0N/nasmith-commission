@@ -4,6 +4,14 @@ GO
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
+-- F05 cho phép đổi mã và gỡ ảnh seed. Chỉ nạp catalog mẫu một lần.
+IF EXISTS (SELECT 1 FROM sys.extended_properties
+    WHERE class = 0 AND name = N'NaSmith.CatalogSeeded')
+BEGIN
+    COMMIT TRANSACTION;
+    RETURN;
+END;
+
 DECLARE @DanhMuc table (Ma varchar(40) PRIMARY KEY, Ten nvarchar(100), MoTa nvarchar(300), ThuTu int);
 INSERT @DanhMuc VALUES
     ('chan-dung', N'Chân dung', N'Gương mặt, biểu cảm và phong thái riêng của nhân vật.', 1),
@@ -71,5 +79,6 @@ FROM @Goi AS m INNER JOIN dbo.GOI_COMMISSION AS g ON g.Ma = m.Ma
 WHERE NOT EXISTS (SELECT 1 FROM dbo.ANH_PORTFOLIO WITH (UPDLOCK, HOLDLOCK)
     WHERE GoiId = g.Id AND TenTep = m.Ma + '.jpg');
 
+EXEC sys.sp_addextendedproperty @name = N'NaSmith.CatalogSeeded', @value = 1;
 COMMIT TRANSACTION;
 GO

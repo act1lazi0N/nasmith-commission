@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -98,7 +99,14 @@ public static class XuLyAnhDon
         }
     }
 
-    private static byte[] MaHoaLai(Stream tep, out string loai)
+    public static byte[] MaHoaPortfolio(HttpPostedFile tep)
+    {
+        if (tep == null || tep.ContentLength <= 0 || tep.ContentLength > GioiHanByte) return null;
+        string loai;
+        return MaHoaLai(tep.InputStream, out loai, true);
+    }
+
+    private static byte[] MaHoaLai(Stream tep, out string loai, bool portfolio = false)
     {
         loai = null;
         byte[] dau = new byte[DauPng.Length];
@@ -117,6 +125,7 @@ public static class XuLyAnhDon
 
                 // Xoay theo EXIF trước khi bỏ metadata, để ảnh chụp dọc bằng điện thoại không bị nằm ngang.
                 XoayTheoExif(goc);
+                if (portfolio) return DongDauPortfolio(goc);
                 PixelFormat mau = png ? PixelFormat.Format32bppArgb : PixelFormat.Format24bppRgb;
                 using (var sach = new Bitmap(goc.Width, goc.Height, mau))
                 using (Graphics ve = Graphics.FromImage(sach))
@@ -134,6 +143,31 @@ public static class XuLyAnhDon
         catch (ArgumentException) { return null; }
         catch (ExternalException) { return null; }
         catch (OutOfMemoryException) { return null; } // GDI+ báo lỗi này khi không giải mã được ảnh.
+    }
+
+    private static byte[] DongDauPortfolio(Image goc)
+    {
+        double tiLe = Math.Min(1.0, 1600.0 / Math.Max(goc.Width, goc.Height));
+        int rong = Math.Max(1, (int)Math.Round(goc.Width * tiLe));
+        int cao = Math.Max(1, (int)Math.Round(goc.Height * tiLe));
+        using (var anh = new Bitmap(rong, cao, PixelFormat.Format24bppRgb))
+        using (Graphics ve = Graphics.FromImage(anh))
+        using (var chu = new Font(FontFamily.GenericSansSerif,
+            Math.Max(1, Math.Min(cao / 3f, rong / 25f)), FontStyle.Bold, GraphicsUnit.Pixel))
+        using (var nen = new SolidBrush(Color.FromArgb(150, Color.Black)))
+        using (var canh = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+        using (var ketQua = new MemoryStream())
+        {
+            ve.Clear(Color.White);
+            ve.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            ve.DrawImage(goc, new Rectangle(0, 0, rong, cao));
+            float caoDau = Math.Min(cao, chu.Height * 1.6f);
+            var vung = new RectangleF(0, cao - caoDau, rong, caoDau);
+            ve.FillRectangle(nen, vung);
+            ve.DrawString("Ảnh mẫu · NaSmith", chu, Brushes.White, vung, canh);
+            anh.Save(ketQua, ImageFormat.Jpeg);
+            return ketQua.ToArray();
+        }
     }
 
     private static void XoayTheoExif(Image anh)

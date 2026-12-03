@@ -1,0 +1,36 @@
+# Hướng dẫn dùng bản demo CommissionNaSmith
+
+## Mở website
+
+1. Trên Windows, cài Visual Studio 2022 với **ASP.NET and web development**, .NET Framework 4.8 Developer Pack, IIS Express và SQL Server Express LocalDB. Trong PowerShell, thử `SqlLocalDB info` và `sqlcmd -?` để kiểm tra hai công cụ database.
+2. Tải và giải nén dự án. Từ thư mục dự án, chạy `database\nap-database.cmd -Demo`. Dòng cuối báo **Đã nạp database CommissionNaSmith**. Nếu thiếu `sqlcmd` hoặc LocalDB, kiểm tra cài đặt và mở cửa sổ PowerShell mới trước khi thử lại.
+3. Mở `CommissionNaSmith.sln`. Nhấp phải `Default.aspx` ở gốc website và chọn **View in Browser**. Trình duyệt mở [trang chủ NaSmith](http://localhost:8088/). Nếu cổng 8088 đang bận, đóng phiên IIS Express cũ của dự án rồi thử lại.
+
+## Đăng nhập
+
+Chọn **Đăng nhập**, rồi nhập email hoặc số điện thoại và mật khẩu trong bảng. Chỉ dùng các tài khoản này với bản demo trên máy cục bộ.
+
+| Email | Số điện thoại | Vai trò | Mật khẩu |
+| --- | --- | --- | --- |
+| demo-khach@nasmith.test | 0900000001 | Khách hàng | `nasmith-demo` |
+| demo-staff@nasmith.test | 0900000002 | Nhân viên | `nasmith-demo` |
+| demo-admin@nasmith.test | 0900000003 | Quản trị viên | `nasmith-demo` |
+
+Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. Nếu số điện thoại demo đã thuộc tài khoản khác, bản nạp sẽ báo lỗi.
+
+## Xem phía khách
+
+1. Mở **Bảng giá & portfolio**, chọn một gói còn slot và thử thêm tùy chọn vào **Giỏ**.
+2. Bấm **Gửi yêu cầu**. Nhập brief, đọc và đồng ý điều khoản. Có thể đính kèm tối đa 5 ảnh tham chiếu JPEG hoặc PNG, mỗi ảnh tối đa 5 MB.
+3. Mở **Đơn của tôi**, chọn một đơn mẫu và xem thanh bước cùng dòng thời gian.
+
+## Quản trị danh mục và gói
+
+1. Đăng nhập bằng admin. Trang **Tổng quan** hiển thị tình hình slot và các đơn mới nhất.
+2. Chọn **Danh mục** → **Thêm danh mục**. Nhập tên, giữ **Hoạt động** và bấm **Lưu danh mục**. Có thể để trống mã để tạo từ tên. Danh sách có nút **Sửa** và **Xóa**. Muốn xóa danh mục đang chứa gói, hãy chuyển hoặc xóa các gói trước.
+3. Chọn **Gói commission** → **Thêm gói**. Chọn danh mục. Nhập tên, tóm tắt, giá và slot. Dùng thanh công cụ ở ô **Mô tả** để định dạng chữ và thêm danh sách.
+4. Bấm **Thêm dòng tùy chọn** để thêm phụ phí, hoặc đặt **Ngừng bán** cho một tùy chọn cũ. Mở **Tải thêm ảnh** và chọn ảnh JPEG hoặc PNG. Nhập mô tả cho mỗi ảnh, sắp thứ tự và giữ tối đa 6 ảnh cho gói.
+5. Bấm **Lưu gói**. Trong danh sách gói, chọn **Xem trang khách** để xem mô tả, ảnh và giá. Chọn **Sửa** để cập nhật hoặc **Xóa** để ẩn gói khỏi bảng giá. Đơn cũ giữ giá đã ghi khi khách gửi yêu cầu.
+6. Thử đăng nhập bằng tài khoản staff. Nhân viên quản lý danh mục và chỉnh sửa nội dung, slot, ảnh và tùy chọn của gói. Quản trị viên có quyền thêm hoặc xóa gói và đổi giá.
+
+Ảnh portfolio tải lên nằm ở `src/NaSmith.Web/Images/portfolio/tai-len/`. Ảnh tham chiếu của đơn nằm trong `src/NaSmith.Web/App_Data/Uploads/`.
