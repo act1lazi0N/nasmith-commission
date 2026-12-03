@@ -363,7 +363,7 @@ Thứ tự ưu tiên theo điểm (mục 0): F00–F08 lấy đủ 10 điểm; F
 | F07 | `features/quan-tri-don` | Module **Đơn commission**: danh sách/lọc, tạo hộ khách, sửa (chuyển trạng thái, xác nhận thanh toán, đăng/sửa/ẩn cập nhật tiến độ có ảnh WIP), lưu trữ đơn đã hủy | QT Đơn 1,00 | Đủ 4 thao tác; admin đăng cập nhật thì khách thấy ngay trong dòng thời gian, khách khác không xem được ảnh WIP. |
 | F08 | `features/danh-gia` | Khách đánh giá từ đơn đã giao; module **Đánh giá**: danh sách, admin nhập, sửa/duyệt/ẩn, xóa mềm; seed đánh giá đã duyệt cho trang chủ/chi tiết | QT Đánh giá 1,00 (và dữ liệu cho trang chủ) | Có đơn demo `da_giao` hợp lệ để chạy kịch bản đánh giá trước F09. Đủ 4 thao tác quản trị. **Đến đây đủ 10 điểm.** |
 | F09 | `features/ban-giao-dieu-khoan` | Khách duyệt phác thảo/yêu cầu sửa, file bàn giao tải khi đã thanh toán đủ; admin quản lý phiên bản điều khoản; liên hệ có lưu | Không có điểm riêng; module QT dự phòng (Điều khoản) | |
-| F10 | `features/nghiem-thu` | SQL demo 3 vai trò + đơn ở nhiều trạng thái, `docs/demo-acceptance.md` với checklist đúng bảng mục 0, README hoàn chỉnh | Bảo vệ toàn bộ 10 điểm khi trình diễn | Mục 6 đạt. |
+| F10 | `features/nghiem-thu` | SQL demo 3 vai trò + đơn ở nhiều trạng thái, `docs/demo-acceptance.md` với checklist đúng bảng mục 0, README hoàn chỉnh, **`docs/huong-dan-su-dung.md` bản đầy đủ** (mục 5.3) | Bảo vệ toàn bộ 10 điểm khi trình diễn | Mục 6 đạt. |
 
 ### 5.1 F03 — Giỏ commission (chi tiết triển khai)
 
@@ -467,6 +467,32 @@ Mọi POST đi qua `TrangCoCsrf`. Thông báo là chuỗi cố định, không p
 8. Hủy đơn ở `cho_xac_nhan`: chuyển `da_huy`, slot được trả, lịch sử có dòng hủy. Đơn `dang_phac_thao` không có nút hủy, gửi tay thì bị từ chối.
 9. Sau `nap-database.cmd -Demo`: `demo-khach` có 9 đơn, đủ mọi trạng thái; đơn `dang_phac_thao` có thanh bước và 3 cập nhật tiến độ; chạy lại lần hai không trùng dữ liệu và không đổi slot.
 10. 1440, 768 và 390 px: không cuộn ngang. Thanh bước đọc được trên điện thoại (dọc hoặc cuộn trong khung riêng). Tab qua form thấy rõ focus.
+
+### 5.3 Mốc demo cho khách và hướng dẫn sử dụng (yêu cầu của khách, 2026-12-03)
+
+Khách được xem bản chạy thật ở ba mốc, không phải đợi xong F10. Mỗi mốc chỉ demo phần đã nghiệm thu và đã commit. Trước buổi demo, chạy lại `nap-database.cmd -Demo` trên máy sạch theo đúng hướng dẫn của mốc đó.
+
+| Mốc | Sau feature | Khách xem được | Dòng điểm đã có | Mục đích buổi demo |
+| --- | --- | --- | --- | --- |
+| **Demo 1 — Giao diện khách** | F04 | Trang chủ triển lãm, bảng giá, chi tiết gói, giỏ, đăng ký/đăng nhập, gửi yêu cầu kèm ảnh tham chiếu, đơn của tôi có thanh bước và dòng thời gian (dữ liệu demo 9 đơn), điều khoản. Quản trị mới có đăng nhập và trang khung. | Toàn bộ 4 điểm giao diện khách, đăng nhập 0,5, phân quyền 0,25 | Khách duyệt bố cục, màu, nội dung mẫu và câu chữ điều khoản **trước khi** làm quản trị, để chỉnh giao diện còn rẻ. |
+| **Demo 2 — Quản trị danh mục và gói** | F05 | Dashboard, sidebar, CRUD danh mục và gói (mô tả soạn bằng FreeTextBox, ảnh portfolio, tùy chọn). Thay đổi trong quản trị hiện ngay ở trang khách. | + 2,25 điểm quản trị | Khách tự thêm/sửa một gói của mình, góp ý luồng quản trị. |
+| **Demo 3 — Bản đủ điểm** | F08 | Thêm quản trị tài khoản, đơn (chuyển trạng thái, xác nhận thanh toán, đăng tiến độ có ảnh WIP), đánh giá. Đi hết vòng đời một đơn từ khách gửi đến đánh giá. | Đủ 10 điểm | Khách nghiệm thu nghiệp vụ. Góp ý sau mốc này chỉ còn sửa nhỏ và F09–F10. |
+
+Góp ý của khách sau mỗi buổi được ghi vào plan dưới mục "yêu cầu của khách, ngày …" và xếp vào feature kế tiếp, không sửa thẳng trên nhánh đã nghiệm thu.
+
+**Hướng dẫn chi tiết cho khách** — `docs/huong-dan-su-dung.md` (nằm ngoài `docs/plans` để đi theo bản phát hành lên `main`). Viết cho người không làm lập trình: câu ngắn, từng bước đánh số, mỗi bước có ảnh chụp màn hình (`docs/huong-dan/anh/*.png`, chụp ở 1440 px, che email thật nếu có). Bắt đầu từ Demo 1 và **cập nhật ở mỗi mốc demo**; F10 hoàn thiện và soát lại toàn bộ trên một máy Windows sạch.
+
+1. **Chuẩn bị máy**: Windows 10/11; Visual Studio 2022 trở lên với workload *ASP.NET and web development* (gồm .NET Framework 4.8, IIS Express, SQL Server Express LocalDB); SQL Server Command Line Utilities (`sqlcmd`). Cách kiểm tra từng thứ đã có (`SqlLocalDB info`, `sqlcmd -?`) và chỗ tải chính thức nếu thiếu.
+2. **Lấy mã nguồn**: clone bằng Git hoặc tải ZIP từ GitHub và giải nén vào đường dẫn không quá sâu. Không cần NuGet: BCrypt, SqlDataAccess và FreeTextBox đã có trong `Bin` (`lib/README.md`).
+3. **Nạp database**: nhấp đúp `database\nap-database.cmd`, đọc kết quả cuối (số danh mục, gói, ảnh, điều khoản, đơn). Bảng lỗi thường gặp và cách sửa: thiếu `sqlcmd`, LocalDB chưa khởi động, chạy lại lần hai.
+4. **Chạy website**: mở `CommissionNaSmith.sln`, chuột phải `Default.aspx` → **View in Browser** (hoặc Ctrl+F5), địa chỉ `http://localhost:8088/`. Xử lý cổng 8088 đang bận.
+5. **Tạo tài khoản demo**: đăng ký ba tài khoản `demo-khach`, `demo-staff`, `demo-admin` @nasmith.test tại `/DangKy.aspx`, rồi chạy `nap-database.cmd -Demo` để cấp vai trò và tạo đơn mẫu. Ghi rõ đây là dữ liệu thử, không dùng mật khẩu thật.
+6. **Dùng phía khách**: xem trang chủ và bảng giá (lọc, sắp xếp, phân trang) → chi tiết gói → chọn tùy chọn, thêm vào giỏ → sửa/xóa trong giỏ → gửi yêu cầu (brief, ảnh tham chiếu, đồng ý điều khoản) → đơn của tôi, đọc thanh bước, dòng thời gian, hướng dẫn chuyển khoản, hủy đơn.
+7. **Dùng phía quản trị** (thêm dần theo mốc 2 và 3): đăng nhập admin/staff, quyền của từng vai trò, từng module với bốn thao tác danh sách / thêm / sửa / xóa, chuyển trạng thái đơn, đăng cập nhật tiến độ, xác nhận thanh toán, duyệt đánh giá.
+8. **Câu hỏi thường gặp và khắc phục sự cố**: quên mật khẩu tài khoản demo (đăng ký lại), làm sạch dữ liệu thử, ảnh tải lên nằm ở `App_Data/Uploads` và không đi theo Git, giới hạn ảnh tham chiếu (5 ảnh, JPEG/PNG, 5 MB).
+9. **Đối chiếu bảng chấm**: bảng ngắn chỉ trang nào ứng với dòng điểm nào ở mục 0, trỏ sang `docs/demo-acceptance.md` để đi từng bước khi trình diễn.
+
+Nghiệm thu hướng dẫn: một người chưa từng mở dự án làm theo từ bước 1 đến bước 6 trên máy sạch mà không cần hỏi thêm; mọi ảnh chụp khớp giao diện hiện tại.
 
 ---
 
