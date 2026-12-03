@@ -12,11 +12,17 @@ Kết nối LocalDB mặc định dùng Windows Authentication qua `ConnectionSt
 
 F01 dùng giá, slot và tùy chọn demo để trình diễn catalog. Các ảnh mẫu có ghi tên tác giả và giấy phép. [Nguồn ảnh F01](docs/catalog-assets.md)
 
-## Tài khoản demo F02
+## Tài khoản demo
 
-1. Mở `/DangKy.aspx` và đăng ký `demo-khach@nasmith.test`, `demo-staff@nasmith.test` và `demo-admin@nasmith.test`. Mỗi tài khoản dùng một số điện thoại riêng và mật khẩu do bạn đặt, từ 12 đến 128 ký tự.
-2. Chạy `database\nap-database.cmd -Demo` trên LocalDB của dự án. Script cấp đúng vai trò cho ba tài khoản đã đăng ký và giữ nguyên mật khẩu. Nếu đã đăng nhập trước khi được cấp vai trò, hãy đăng nhập lại.
-3. Dùng các hồ sơ trình duyệt riêng để thử đồng thời. Khách vào hồ sơ sau đăng nhập. Staff và admin vào tổng quan quản trị. `/Admin/TaiKhoan.aspx` và `/Admin/TaiKhoanSua.aspx` dành cho admin, giao diện quản lý tài khoản nằm ở F06.
+Chạy `database\nap-database.cmd -Demo` để tạo tài khoản và đơn mẫu trên LocalDB. Khi chạy lại, script đặt lại vai trò, mật khẩu và số điện thoại của ba tài khoản bên dưới. Nếu số điện thoại demo thuộc tài khoản khác, script báo lỗi. Chỉ dùng tài khoản này với dữ liệu thử trên máy cục bộ.
+
+| Email | Số điện thoại | Vai trò | Mật khẩu mặc định |
+| --- | --- | --- | --- |
+| `demo-khach@nasmith.test` | `0900000001` | Khách hàng | `nasmith-demo` |
+| `demo-staff@nasmith.test` | `0900000002` | Nhân viên | `nasmith-demo` |
+| `demo-admin@nasmith.test` | `0900000003` | Quản trị viên | `nasmith-demo` |
+
+Đặt `NaSmith.CheDoDemo=false` trong `Web.config` để ẩn bảng tài khoản trên trang đăng nhập. Dùng các hồ sơ trình duyệt riêng khi thử đồng thời các vai trò. Staff và admin vào tổng quan quản trị sau khi đăng nhập.
 
 Giới hạn đăng nhập là 10 lượt mỗi tài khoản và 40 lượt mỗi IP trong 5 phút trên một tiến trình IIS Express. Đổi mật khẩu yêu cầu đăng nhập lại trên mọi phiên.
 
@@ -26,10 +32,21 @@ Mở **Bảng giá & portfolio**, chọn một gói còn slot, chọn phụ phí
 
 ## Thử gửi yêu cầu và theo dõi đơn F04
 
-1. Hoàn thành bước **Tài khoản demo F02** rồi nạp bằng `database\nap-database.cmd -Demo`. Lần nạp mới với demo có chín đơn của `demo-khach` và một phiên bản điều khoản. Sáu đơn đang xử lý giữ slot. Chạy lại giữ nguyên đơn và số slot đã dùng.
+1. Nạp bằng `database\nap-database.cmd -Demo`. Lần nạp mới với demo có chín đơn của `demo-khach` và một phiên bản điều khoản. Sáu đơn đang xử lý giữ slot. Chạy lại giữ nguyên đơn và số slot đã dùng.
 2. Đăng nhập `demo-khach@nasmith.test` và mở **Đơn của tôi**. Đơn **Cô gái giữa mùa hoa** có ba cập nhật tiến độ. Mở một đơn chờ đặt cọc hoặc chờ thanh toán để xem hướng dẫn chuyển khoản. Các thông tin ngân hàng trong `Web.config` là dữ liệu demo.
 3. Thêm hai tác phẩm còn slot vào giỏ, chọn **Gửi yêu cầu**, nhập brief từ 30 ký tự, đính kèm ảnh JPEG hoặc PNG nếu cần và tích đồng ý điều khoản. Xác nhận đơn mới chứa cả hai tác phẩm, giữ đúng slot, và giỏ đã trống.
 4. Trong chi tiết đơn mới, mở **Hủy đơn** rồi xác nhận. Kiểm tra trạng thái và số slot trên bảng giá. Dùng tài khoản khác để kiểm tra đường dẫn chi tiết đơn và ảnh tham chiếu trả 404.
+
+## Thử quản trị danh mục và gói F05
+
+1. Nạp database với `-Demo` và đăng nhập bằng tài khoản admin. Kiểm tra số liệu và các đơn gần đây trong **Tổng quan**.
+2. Trong **Danh mục**, thêm một danh mục đang hoạt động. Sửa tên, sau đó kiểm tra tìm kiếm và bộ lọc trạng thái.
+3. Trong **Gói commission**, bấm **Thêm gói**. Chọn danh mục vừa tạo, định dạng mô tả bằng FreeTextBox, nhập giá và slot. Thêm hai tùy chọn cùng hai ảnh có mô tả, rồi lưu. Dùng **Xem trang khách** để kiểm tra giá, mô tả, ảnh có watermark và thêm gói vào giỏ.
+4. Mở gói ở hai tab. Ở tab đầu, đổi giá, ngừng bán một tùy chọn và gỡ một ảnh. Thử lưu ở tab sau để thấy thông báo xung đột. Kiểm tra giỏ đã phản ánh giá và tùy chọn hiện hành.
+5. Đăng nhập bằng tài khoản staff. Thử sửa mô tả và thêm tùy chọn miễn phí. Ô giá chỉ đọc và thao tác thêm hoặc xóa gói chỉ có ở tài khoản admin.
+6. Dùng admin thử xóa danh mục đang chứa gói. Sau khi xóa mềm gói, kiểm tra gói biến mất khỏi bảng giá và danh mục trống xóa được.
+
+Ảnh portfolio quản trị nằm ở `src/NaSmith.Web/Images/portfolio/tai-len/`. Giữ thư mục này khi sao chép database sang một máy khác có dùng các ảnh tải lên. [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md)
 
 ## Phụ thuộc đi kèm
 
@@ -44,3 +61,5 @@ Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản g�
 | `System.Runtime.CompilerServices.Unsafe.dll` | 6.1.2 | 6.0.3.0 |
 
 Giấy phép đi cùng các thư viện. [BCrypt](src/NaSmith.Web/Bin/LICENSE.BCrypt.Net-Next.txt) · [.NET](src/NaSmith.Web/Bin/LICENSE.DotNet.txt) · [jQuery 3.7.1](src/NaSmith.Web/Scripts/vendor/LICENSE.jquery.txt)
+
+SqlDataAccess 1.0.0.0 và FreeTextBox 3.1.6 đi kèm bộ bài mẫu LTWEB. [Phiên bản và cách dùng](lib/README.md)

@@ -43,7 +43,7 @@ public partial class ChiTietGoi : TrangCatalog
             lnk_danh_muc.Text = HttpUtility.HtmlEncode(Convert.ToString(goi["TenDanhMuc"]));
             lit_ten.Text = Convert.ToString(goi["Ten"]);
             lit_gia.Text = HienThiGoi.Gia(goiHienHanh.Gia);
-            lit_mo_ta.Text = Convert.ToString(goi["MoTa"]);
+            lit_mo_ta.Text = HtmlAnToan.TuMoTa(Convert.ToString(goi["MoTa"]));
             lbl_slot.Text = HienThiGoi.Slot(goiHienHanh.SlotCon);
             if (goiHienHanh.SlotCon > 0) lbl_slot.CssClass += " slot-open";
 

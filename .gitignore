@@ -9,6 +9,7 @@ src/NaSmith.Web/Bin/*.pdb
 src/NaSmith.Web/Bin/*.xml
 src/NaSmith.Web/ConnectionStrings.config
 src/NaSmith.Web/App_Data/
+src/NaSmith.Web/Images/portfolio/tai-len/
 *.mdf
 *.ldf
 *.bak

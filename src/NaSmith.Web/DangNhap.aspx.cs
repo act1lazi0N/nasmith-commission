@@ -1,9 +1,12 @@
 using System;
+using System.Configuration;
 
 public partial class DangNhap : TrangTaiKhoan
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        bool cheDoDemo;
+        ph_demo.Visible = bool.TryParse(ConfigurationManager.AppSettings["NaSmith.CheDoDemo"], out cheDoDemo) && cheDoDemo;
         if (TaiKhoanHienTai != null)
         {
             ChuyenTrang(DichSauDangNhap(TaiKhoanHienTai.VaiTro));

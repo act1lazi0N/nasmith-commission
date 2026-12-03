@@ -32,7 +32,7 @@
                 <asp:Label ID="lbl_slot" runat="server" CssClass="slot" />
             </div>
             <p><a runat="server" href="~/DieuKhoan.aspx">Điều khoản dịch vụ</a></p>
-            <p class="detail-description"><asp:Literal ID="lit_mo_ta" runat="server" Mode="Encode" /></p>
+            <div class="detail-description"><asp:Literal ID="lit_mo_ta" runat="server" Mode="PassThrough" /></div>
 
             <div class="option-form">
                 <asp:Panel ID="pnl_loi_them" runat="server" CssClass="flash flash-error" role="alert" Visible="false">
