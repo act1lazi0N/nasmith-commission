@@ -68,6 +68,14 @@ Các tài khoản bổ sung bên dưới dùng cùng mật khẩu với bảng t
 | Đỗ Thanh Trúc | `thanh-truc@nasmith.test` | `0900000018` | Khách hàng | Đã khóa |
 | Ngô Mai Phương | `mai-phuong@nasmith.test` | `0900000019` | Nhân viên | Hoạt động |
 
+## Thử quản trị đơn commission F07
+
+1. Nạp với `database\nap-database.cmd -Demo`. Đăng nhập bằng staff hoặc admin rồi mở **Đơn commission**. Tìm một mã đơn hoặc lọc theo trạng thái.
+2. Chọn **Tạo hộ khách**. Tìm khách theo email hoặc số điện thoại, thêm các tác phẩm đã thống nhất và xác nhận khách đã đồng ý điều khoản. Mở lại đơn bằng tài khoản khách để kiểm tra brief, tác phẩm và giá đã lưu.
+3. Chuyển đơn sang **Chờ đặt cọc**. Dùng admin xác nhận đúng số tiền cọc và mã giao dịch. Đơn chuyển sang **Đang phác thảo**. Staff có thể gửi phác thảo đi duyệt và chuyển các bước xử lý tiếp theo.
+4. Đăng một cập nhật tiến độ có ảnh. Kiểm tra chủ đơn thấy ảnh có watermark. Ẩn cập nhật trong trang sửa rồi kiểm tra nó biến mất khỏi dòng thời gian của khách.
+5. Với đơn **Chờ thanh toán**, dùng admin xác nhận khoản còn lại trước khi đánh dấu **Đã giao**. Với một đơn khác đã hủy, chọn **Xóa** → **Xác nhận lưu trữ** rồi dùng bộ lọc **Đã lưu trữ** để xem lại.
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.

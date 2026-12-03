@@ -36,6 +36,16 @@ public static class HienThiDon
         return Nhan[Convert.ToString(trangThai)];
     }
 
+    public static IEnumerable<string> MaTrangThai
+    {
+        get { return Nhan.Keys; }
+    }
+
+    public static string ChiTietQuanTri(object ma)
+    {
+        return "~/Admin/DonSua.aspx?ma=" + Convert.ToString(ma);
+    }
+
     public static string LopTrangThai(object trangThai)
     {
         switch (Convert.ToString(trangThai))

@@ -6,7 +6,7 @@ using System.Data.SqlClient;
 public class DAO_DON_COMMISSION : DAO_CoSo
 {
     public string Tao(int taiKhoanId, BanDatDon ban, string tieuDe, string brief, string lienHe,
-        DateTime? han, bool dongY, IList<AnhThamChieu> anh, out bool daTao)
+        DateTime? han, bool dongY, IList<AnhThamChieu> anh, out bool daTao, int? nguoiTaoHoId = null)
     {
         var dong = new DataTable();
         dong.Columns.Add("STT", typeof(int));
@@ -40,7 +40,8 @@ public class DAO_DON_COMMISSION : DAO_CoSo
             new SqlParameter("@DongY", SqlDbType.Bit) { Value = dongY },
             new SqlParameter("@TongDaXem", SqlDbType.Decimal) { Precision = 18, Scale = 0, Value = ban.Tong },
             Bang("@Dong", "DongDatDon", dong), Bang("@TuyChon", "TuyChonDatDon", luaChon),
-            Bang("@Anh", "AnhDatDon", cacAnh), ketQuaTao);
+            Bang("@Anh", "AnhDatDon", cacAnh), ketQuaTao,
+            new SqlParameter("@NguoiTaoHoId", SqlDbType.Int) { Value = (object)nguoiTaoHoId ?? DBNull.Value });
         daTao = (bool)ketQuaTao.Value;
         return (string)ketQua.Tables[0].Rows[0]["Ma"];
     }

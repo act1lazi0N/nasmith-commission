@@ -71,7 +71,7 @@
     outline-offset: 2px;
 }
 
-.order-field input::file-selector-button {
+.order-field input::file-selector-button, .admin-order-form input::file-selector-button {
     min-height: 44px;
     margin-right: 8px;
     padding-inline: 12px;
@@ -827,6 +827,42 @@ a {
 .admin-option-table { min-width: 700px; }
 .admin-option-table td:first-child { width: 33%; }
 .admin-option-table td:last-child .field-control { min-width: 120px; }
+.admin-order-table { min-width: 820px; }
+.admin-order-table .admin-name { min-width: 175px; overflow-wrap: anywhere; }
+.admin-order-filters { grid-template-columns: minmax(215px, 2fr) repeat(2, minmax(140px, 1fr)) auto; }
+.admin-order-filters label { white-space: normal; }
+.admin-order-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    background: var(--mat);
+}
+.admin-order-facts dt, .admin-order-events small, .admin-order-option, .admin-order-form small { color: var(--ink-muted); }
+.admin-order-facts dt { font-size: 14px; }
+.admin-order-facts dd { margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.admin-order-form { display: grid; gap: 12px; min-width: 0; }
+.admin-order-form label { font-weight: 600; }
+.admin-order-form input[type="file"] { display: block; max-width: 100%; }
+.admin-order-lookup { align-items: end; }
+.admin-order-items, .admin-order-events, .admin-order-links { margin: 0; padding: 0; list-style: none; }
+.admin-order-items:empty, .admin-order-events:empty { display: none; }
+.admin-order-items > li, .admin-order-events > li {
+    display: grid;
+    gap: 6px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+}
+.admin-order-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.admin-order-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-order-option { display: block; }
+.admin-order-option:empty, .admin-order-note:empty { display: none; }
+.admin-order-image { display: block; width: fit-content; max-width: 100%; }
+.admin-order-image img { display: block; max-width: 100%; max-height: 240px; border-radius: var(--radius-control); }
 .admin-editor { min-width: 0; overflow-x: auto; }
 .admin-portfolio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
 .admin-photo { display: grid; align-content: start; gap: 8px; border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 12px; }

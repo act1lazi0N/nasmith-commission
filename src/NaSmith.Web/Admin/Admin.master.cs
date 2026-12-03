@@ -18,6 +18,10 @@ public partial class BoCucQuanTri : MasterPage
             case "danhmucsua.aspx": nav_danh_muc.Attributes["aria-current"] = "page"; break;
             case "goi.aspx":
             case "goisua.aspx": nav_goi.Attributes["aria-current"] = "page"; break;
+            case "don.aspx":
+            case "donsua.aspx":
+            case "dontao.aspx":
+            case "dontiendo.aspx": nav_don.Attributes["aria-current"] = "page"; break;
             case "taikhoan.aspx":
             case "taikhoansua.aspx":
             case "taikhoanxacnhan.aspx": nav_tai_khoan.Attributes["aria-current"] = "page"; break;

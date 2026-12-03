@@ -21,11 +21,16 @@
         </dl>
         <section class="admin-section" aria-labelledby="don-gan-day">
             <h2 id="don-gan-day">Đơn mới nhất</h2>
+            <a runat="server" href="~/Admin/Don.aspx">Xem tất cả đơn</a>
             <div id="khung_don" runat="server" class="admin-table-wrap" tabindex="0" role="region" aria-label="Đơn mới nhất">
                 <asp:GridView ID="gv_don" runat="server" AutoGenerateColumns="false" CssClass="admin-table"
                     GridLines="None" EmptyDataText="Chưa có đơn commission." UseAccessibleHeader="true">
                     <Columns>
-                        <asp:BoundField DataField="Ma" HeaderText="Mã đơn" ItemStyle-CssClass="admin-nowrap" />
+                        <asp:TemplateField HeaderText="Mã đơn" ItemStyle-CssClass="admin-nowrap">
+                            <ItemTemplate>
+                                <asp:HyperLink runat="server" NavigateUrl='<%# HienThiDon.ChiTietQuanTri(Eval("Ma")) %>' Text='<%#: Eval("Ma") %>' />
+                            </ItemTemplate>
+                        </asp:TemplateField>
                         <asp:BoundField DataField="HoTen" HeaderText="Khách" />
                         <asp:TemplateField HeaderText="Trạng thái">
                             <ItemTemplate><span class="admin-badge <%#: KieuDon(Eval("TrangThai")) %>"><%#: HienThiDon.TrangThai(Eval("TrangThai")) %></span></ItemTemplate>

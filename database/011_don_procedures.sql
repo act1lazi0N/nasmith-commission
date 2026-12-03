@@ -33,12 +33,18 @@ CREATE OR ALTER PROCEDURE dbo.sp_DonCommission_Tao
     @Dong dbo.DongDatDon READONLY,
     @TuyChon dbo.TuyChonDatDon READONLY,
     @Anh dbo.AnhDatDon READONLY,
-    @DaTao bit = NULL OUTPUT
+    @DaTao bit = NULL OUTPUT,
+    @NguoiTaoHoId int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     BEGIN TRANSACTION;
+
+    IF @NguoiTaoHoId IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM dbo.TAI_KHOAN WITH (HOLDLOCK)
+        WHERE Id = @NguoiTaoHoId AND VaiTro IN ('admin', 'staff') AND HoatDong = 1 AND DaXoa = 0)
+        THROW 56001, N'Không có quyền tạo đơn hộ khách.', 1;
 
     -- Chỉ tuần tự hóa các lần gửi cùng mã; các mã khác khóa slot theo thứ tự gói.
     DECLARE @KhoaYeuCau nvarchar(255) = CONCAT(N'DonCommission:', @TaiKhoanId, N':', @MaYeuCau);
@@ -135,8 +141,9 @@ BEGIN
         INSERT dbo.ANH_THAM_CHIEU (DonId, TenTep, TenGoc, LoaiNoiDung, KichThuoc, ThuTu)
         SELECT @DonId, TenTep, TenGoc, LoaiNoiDung, KichThuoc, ThuTu FROM @Anh;
 
-        INSERT dbo.LICH_SU_TRANG_THAI (DonId, TrangThaiMoi, NguoiDoiId, ThoiDiem)
-        VALUES (@DonId, 'cho_xac_nhan', @TaiKhoanId, @BayGio);
+        INSERT dbo.LICH_SU_TRANG_THAI (DonId, TrangThaiMoi, NguoiDoiId, ThoiDiem, GhiChu)
+        VALUES (@DonId, 'cho_xac_nhan', COALESCE(@NguoiTaoHoId, @TaiKhoanId), @BayGio,
+            CASE WHEN @NguoiTaoHoId IS NOT NULL THEN N'Tạo đơn hộ khách.' END);
 
         UPDATE g SET SoSlotDangDung = g.SoSlotDangDung + ds.SoLuong
         FROM dbo.GOI_COMMISSION AS g INNER JOIN @Goi AS ds ON ds.Id = g.Id;
@@ -173,7 +180,8 @@ BEGIN
     SELECT d.Id, d.Ma, d.NgayTao, d.TrangThai, d.TongTien,
         (SELECT COUNT(*) FROM dbo.CHI_TIET_DON AS c WHERE c.DonId = d.Id) AS SoTacPham,
         CONVERT(bit, CASE WHEN EXISTS (SELECT 1 FROM dbo.TIEN_DO AS t
-            WHERE t.DonId = d.Id AND t.HienThi = 1 AND (d.KhachXemLuc IS NULL OR t.ThoiDiem > d.KhachXemLuc))
+            WHERE t.DonId = d.Id AND t.HienThi = 1
+                AND (d.KhachXemLuc IS NULL OR COALESCE(t.NgaySua, t.ThoiDiem) > d.KhachXemLuc))
             THEN 1 ELSE 0 END) AS CoCapNhatMoi
     FROM dbo.DON_COMMISSION AS d WHERE d.TaiKhoanId = @TaiKhoanId AND d.LuuTru = 0
     ORDER BY d.NgayTao DESC, d.Id DESC
@@ -224,6 +232,28 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_DonCommission_TraSlot
+    @DonId int
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Gọi sau khi khóa đơn trong giao dịch chuyển trạng thái.
+    DECLARE @Goi table (Id int PRIMARY KEY, SoLuong int NOT NULL);
+    INSERT @Goi SELECT GoiId, COUNT(*) FROM dbo.CHI_TIET_DON WHERE DonId = @DonId GROUP BY GoiId;
+
+    DECLARE @GoiId int = (SELECT MIN(Id) FROM @Goi);
+    WHILE @GoiId IS NOT NULL
+    BEGIN
+        UPDATE g SET SoSlotDangDung = g.SoSlotDangDung - ds.SoLuong
+        FROM dbo.GOI_COMMISSION AS g WITH (UPDLOCK, HOLDLOCK) INNER JOIN @Goi AS ds ON ds.Id = g.Id
+        WHERE g.Id = @GoiId;
+
+        SELECT @GoiId = MIN(Id) FROM @Goi WHERE Id > @GoiId;
+    END;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_DonCommission_KhachHuy
     @TaiKhoanId int,
     @Ma varchar(8),
@@ -246,18 +276,7 @@ BEGIN
         OR EXISTS (SELECT 1 FROM dbo.THANH_TOAN WITH (UPDLOCK, HOLDLOCK) WHERE DonId = @DonId)
         THROW 52006, N'Đơn đã thay đổi hoặc không thể hủy.', 1;
 
-    DECLARE @Goi table (Id int PRIMARY KEY, SoLuong int NOT NULL);
-    INSERT @Goi SELECT GoiId, COUNT(*) FROM dbo.CHI_TIET_DON WHERE DonId = @DonId GROUP BY GoiId;
-
-    DECLARE @GoiId int = (SELECT MIN(Id) FROM @Goi);
-    WHILE @GoiId IS NOT NULL
-    BEGIN
-        UPDATE g SET SoSlotDangDung = g.SoSlotDangDung - ds.SoLuong
-        FROM dbo.GOI_COMMISSION AS g WITH (UPDLOCK, HOLDLOCK) INNER JOIN @Goi AS ds ON ds.Id = g.Id
-        WHERE g.Id = @GoiId;
-
-        SELECT @GoiId = MIN(Id) FROM @Goi WHERE Id > @GoiId;
-    END;
+    EXEC dbo.sp_DonCommission_TraSlot @DonId;
 
     DECLARE @BayGio datetime2(7) = SYSUTCDATETIME();
     UPDATE dbo.DON_COMMISSION SET TrangThai = 'da_huy', PhienBan = PhienBan + 1, NgayCapNhat = @BayGio
@@ -278,6 +297,11 @@ CREATE OR ALTER PROCEDURE dbo.sp_AnhThamChieu_Lay
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    SELECT @LaQuanTri = CASE WHEN @LaQuanTri = 1 AND VaiTro IN ('admin', 'staff') THEN 1 ELSE 0 END
+    FROM dbo.TAI_KHOAN WHERE Id = @TaiKhoanId AND HoatDong = 1 AND DaXoa = 0;
+    IF @@ROWCOUNT = 0 SET @TaiKhoanId = NULL;
+    IF @TaiKhoanId IS NULL SET @LaQuanTri = 0;
 
     IF @LaTienDo = 1
         SELECT p.TenTepAnh

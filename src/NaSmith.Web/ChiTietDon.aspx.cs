@@ -129,10 +129,11 @@ public partial class TrangChiTietDon : TrangCatalog
         lit_da_tra.Text = HienThiGoi.Gia(don["DaThanhToan"]);
         lit_con_lai.Text = HienThiGoi.Gia(conLai);
         bool coc = trangThai == "cho_dat_coc";
-        pnl_chuyen_khoan.Visible = coc || trangThai == "cho_thanh_toan";
+        decimal canChuyen = coc ? (decimal)don["TienCoc"] : conLai;
+        pnl_chuyen_khoan.Visible = (coc || trangThai == "cho_thanh_toan") && canChuyen > 0;
         if (!pnl_chuyen_khoan.Visible) return;
 
-        lit_tien_chuyen.Text = HienThiGoi.Gia(coc ? don["TienCoc"] : conLai);
+        lit_tien_chuyen.Text = HienThiGoi.Gia(canChuyen);
         lit_noi_dung_ck.Text = Ma + (coc ? " COC" : " CONLAI");
         lit_ngan_hang.Text = ConfigurationManager.AppSettings["NaSmith.NganHang"];
         lit_so_tai_khoan.Text = ConfigurationManager.AppSettings["NaSmith.SoTaiKhoan"];

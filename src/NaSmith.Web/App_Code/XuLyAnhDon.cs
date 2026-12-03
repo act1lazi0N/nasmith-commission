@@ -80,6 +80,12 @@ public static class XuLyAnhDon
         return ten != null && TenAnhTienDo.IsMatch(ten) ? server.MapPath("~/App_Data/Uploads/tien-do/" + ten) : null;
     }
 
+    public static byte[] MaHoaTienDo(HttpPostedFile tep, out string loai)
+    {
+        loai = null;
+        return tep.ContentLength > 0 && tep.ContentLength <= GioiHanByte ? MaHoaLai(tep.InputStream, out loai) : null;
+    }
+
     public static byte[] DongDauTienDo(Stream tep)
     {
         using (Image goc = Image.FromStream(tep, true, true))

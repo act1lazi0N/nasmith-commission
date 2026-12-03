@@ -43,3 +43,11 @@ Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. N
 4. Trong trang sửa, nhập mật khẩu mới hai lần rồi chọn **Đặt lại mật khẩu**. Các phiên cũ hết hiệu lực và người dùng cần dùng mật khẩu mới.
 5. Chọn **Xóa** rồi xác nhận. Tài khoản chuyển sang bộ lọc **Đã xóa** và lịch sử đơn vẫn được giữ. Nếu tài khoản còn đơn đang mở, trang sửa cho biết số đơn và cho phép khóa thay thế.
 6. Bạn có thể cập nhật hồ sơ của chính mình, còn vai trò và trạng thái của bạn được hệ thống bảo vệ. Hệ thống luôn giữ ít nhất một quản trị viên đang hoạt động.
+
+## Quản trị đơn commission
+
+1. Staff và admin mở **Đơn commission** để tìm theo mã, tiêu đề, tên, email hoặc số điện thoại của khách. Bộ lọc hỗ trợ trạng thái và đơn đã lưu trữ.
+2. Để tạo hộ, tìm tài khoản của khách, chọn gói và thêm từng tác phẩm cùng tùy chọn. Kiểm tra tổng tiền và cọc, nhập yêu cầu và xác nhận khách đã đồng ý điều khoản. Khách thấy đơn ở **Đơn của tôi**.
+3. Mở **Sửa** để xử lý đơn. Admin đối chiếu giao dịch ngân hàng và nhập số tiền thực nhận cùng mã giao dịch. Xác nhận cọc chuyển đơn sang **Đang phác thảo**. Sau khi nhận đủ tiền và thực sự gửi tranh, cập nhật trạng thái **Đã giao**.
+4. Chọn **Đăng cập nhật** để gửi ghi chú cho khách. Có thể kèm một ảnh JPEG hoặc PNG tối đa 5 MB. Trong **Sửa cập nhật**, bỏ chọn **Hiển thị cho khách trong dòng thời gian** để ẩn bài và ảnh. Ảnh riêng tư được lưu tại `src/NaSmith.Web/App_Data/Uploads/tien-do/`.
+5. Để dọn một đơn đã hủy, chọn **Xóa** và xác nhận lưu trữ. Đơn vẫn còn trong bộ lọc **Đã lưu trữ**.

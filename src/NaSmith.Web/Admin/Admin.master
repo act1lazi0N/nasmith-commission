@@ -19,6 +19,7 @@
                         <a id="nav_tong_quan" runat="server" href="~/Admin/Default.aspx">Tổng quan</a>
                         <a id="nav_danh_muc" runat="server" href="~/Admin/DanhMuc.aspx">Danh mục</a>
                         <a id="nav_goi" runat="server" href="~/Admin/Goi.aspx">Gói commission</a>
+                        <a id="nav_don" runat="server" href="~/Admin/Don.aspx">Đơn commission</a>
                         <a id="nav_tai_khoan" runat="server" href="~/Admin/TaiKhoan.aspx" visible="false">Tài khoản</a>
                     </nav>
                     <nav class="admin-nav admin-account-nav" aria-label="Tài khoản">
