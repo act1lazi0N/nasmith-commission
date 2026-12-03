@@ -20,6 +20,10 @@ F01 dùng giá, slot và tùy chọn demo để trình diễn catalog. Các ản
 
 Giới hạn đăng nhập là 10 lượt mỗi tài khoản và 40 lượt mỗi IP trong 5 phút trên một tiến trình IIS Express. Đổi mật khẩu yêu cầu đăng nhập lại trên mọi phiên.
 
+## Thử giỏ commission F03
+
+Mở **Bảng giá & portfolio**, chọn một gói còn slot, chọn phụ phí và bấm **Thêm vào giỏ**. Có thể thêm cùng một gói với cấu hình khác rồi sửa, lưu hoặc xóa từng tác phẩm trong **Giỏ**. Tạm tính dùng giá hiện hành. Bấm **Đăng nhập** từ trang giỏ để quay lại giỏ đang có sau khi đăng nhập. Đăng xuất sẽ xóa giỏ của phiên.
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.

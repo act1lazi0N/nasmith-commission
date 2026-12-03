@@ -1,0 +1,20 @@
+USE [CommissionNaSmith];
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH(N'dbo.TUY_CHON', N'SoLuongToiDa') IS NULL
+BEGIN
+    ALTER TABLE dbo.TUY_CHON ADD SoLuongToiDa int NOT NULL
+        CONSTRAINT DF_TUY_CHON_SoLuongToiDa DEFAULT (1)
+        CONSTRAINT CK_TUY_CHON_SoLuongToiDa CHECK (SoLuongToiDa BETWEEN 1 AND 5);
+
+    EXEC sys.sp_executesql N'UPDATE dbo.TUY_CHON SET SoLuongToiDa = 3 WHERE Ma = ''them-nhan-vat'';';
+END;
+
+IF TYPE_ID(N'dbo.DanhSachId') IS NULL
+    CREATE TYPE dbo.DanhSachId AS TABLE (Id int PRIMARY KEY);
+
+COMMIT TRANSACTION;
+GO

@@ -6,7 +6,7 @@ using System.Web.UI;
 public abstract class TrangCoCsrf : Page
 {
     public const string KhoaCsrf = "NaSmith.Csrf";
-    private const string TruongCsrf = "nasmith_csrf";
+    protected const string TruongCsrf = "nasmith_csrf";
 
     protected override void OnInit(EventArgs e)
     {

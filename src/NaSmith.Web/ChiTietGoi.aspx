@@ -1,4 +1,5 @@
 <%@ Page Language="C#" MasterPageFile="~/Site.master" CodeFile="ChiTietGoi.aspx.cs" Inherits="ChiTietGoi" Title="Chi tiết gói | NaSmith" %>
+<%@ Register Src="~/Controls/LuaChonGio.ascx" TagPrefix="ns" TagName="LuaChonGio" %>
 
 <asp:Content ID="noi_dung" ContentPlaceHolderID="NoiDung" runat="server">
     <nav class="breadcrumbs" aria-label="Đường dẫn">
@@ -13,6 +14,7 @@
                     <figure class="detail-art">
                         <img src='<%#: ResolveUrl(HienThiGoi.Anh(Eval("TenTep"))) %>' alt='<%#: Eval("MoTaAnh") %>' />
                         <figcaption runat="server" visible='<%# HienThiGoi.Nguon(Eval("NguonUrl")).Length > 0 %>'>
+                            <span class="art-title"><%#: Eval("MoTaAnh") %></span>
                             Ảnh mẫu · <a href='<%#: HienThiGoi.Nguon(Eval("NguonUrl")) %>'><%#: Eval("TacGia") %></a>
                             · <a href='<%#: HienThiGoi.Nguon(Eval("GiayPhepUrl")) %>'>CC BY 4.0</a>
                         </figcaption>
@@ -31,16 +33,23 @@
             </div>
             <p class="detail-description"><asp:Literal ID="lit_mo_ta" runat="server" Mode="Encode" /></p>
 
-            <asp:Panel ID="pnl_tuy_chon" runat="server" CssClass="option-panel">
-                <h2>Tùy chọn thêm</h2>
-                <dl class="option-list">
+            <div class="option-form">
+                <asp:Panel ID="pnl_loi_them" runat="server" CssClass="flash flash-error" role="alert" Visible="false">
+                    <asp:Literal ID="lit_loi_them" runat="server" Mode="Encode" />
+                </asp:Panel>
+                <asp:PlaceHolder ID="pnl_tuy_chon" runat="server">
+                    <h2>Tùy chọn thêm</h2>
                     <asp:Repeater ID="rpt_tuy_chon" runat="server" EnableViewState="false">
                         <ItemTemplate>
-                            <div><dt><%#: Eval("Ten") %></dt><dd>+<%#: HienThiGoi.Gia(Eval("GiaThem")) %></dd></div>
+                            <ns:LuaChonGio runat="server" TuyChon='<%# (TuyChonTrongGio)Eval("TuyChon") %>'
+                                SoLuong='<%# (int)Eval("SoLuong") %>' />
                         </ItemTemplate>
                     </asp:Repeater>
-                </dl>
-            </asp:Panel>
+                </asp:PlaceHolder>
+                <asp:PlaceHolder ID="pnl_them" runat="server">
+                    <button type="submit" name="btn_them" value="1" class="button add-to-cart">Thêm vào giỏ</button>
+                </asp:PlaceHolder>
+            </div>
         </section>
     </div>
 </asp:Content>
