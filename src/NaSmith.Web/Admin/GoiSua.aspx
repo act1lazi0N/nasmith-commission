@@ -3,11 +3,11 @@
 
 <asp:Content ID="noi_dung" ContentPlaceHolderID="NoiDung" runat="server">
     <header class="admin-heading">
-        <h1><asp:Literal ID="lit_tieu_de" runat="server" Mode="Encode" /></h1>
-        <a runat="server" href="~/Admin/Goi.aspx">Về danh sách gói</a>
+        <div><h1><asp:Literal ID="lit_tieu_de" runat="server" Mode="Encode" /></h1><p>Cập nhật thông tin đặt commission, tùy chọn và ảnh portfolio.</p></div>
     </header>
     <p class="admin-error" role="alert"><asp:Literal ID="lit_loi" runat="server" Mode="Encode" /></p>
     <asp:PlaceHolder ID="ph_sua" runat="server">
+        <div class="admin-edit">
         <section class="admin-section" aria-labelledby="thong-tin">
             <h2 id="thong-tin">Thông tin</h2>
             <div class="admin-fields">
@@ -47,7 +47,7 @@
         <section class="admin-section" aria-labelledby="gia-va-slot">
             <h2 id="gia-va-slot">Giá và slot</h2>
             <% if (!LaAdmin) { %><p class="admin-note">Chỉ quản trị viên được thay đổi giá. Nhân viên có thể thêm tùy chọn miễn phí.</p><% } %>
-            <div class="admin-fields admin-fields-three">
+            <div class="admin-fields">
             <div>
                 <asp:Label runat="server" AssociatedControlID="txt_gia" Text="Giá (đồng)" />
                 <asp:TextBox ID="txt_gia" runat="server" CssClass="field-control" inputmode="numeric" Text="0" />
@@ -72,7 +72,7 @@
             <h2 id="tuy-chon">Tùy chọn</h2>
             <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Chỉnh sửa tùy chọn">
                 <table class="admin-table admin-option-table">
-                    <thead><tr><th scope="col">Tên</th><th scope="col">Giá thêm (đồng)</th><th scope="col">SL tối đa (1–5)</th><th scope="col">Thứ tự</th><th scope="col">Trạng thái</th></tr></thead>
+                    <thead><tr><th scope="col">Tên</th><th scope="col" class="admin-number">Giá thêm (đồng)</th><th scope="col" class="admin-number">SL tối đa (1–5)</th><th scope="col" class="admin-number">Thứ tự</th><th scope="col">Trạng thái</th></tr></thead>
                     <tbody id="dong-tuy-chon">
                     <% foreach (var tuyChon in TuyChon) { %>
                         <tr>
@@ -134,7 +134,11 @@
             </details>
             <p class="admin-error"><asp:Literal ID="loi_anh" runat="server" Mode="Encode" /></p>
         </section>
-        <asp:Button ID="btn_luu" runat="server" CssClass="button" Text="Lưu gói" OnClick="Luu" />
+        <div class="admin-actions admin-form-actions">
+            <asp:Button ID="btn_luu" runat="server" CssClass="button" Text="Lưu gói" OnClick="Luu" />
+            <a runat="server" href="~/Admin/Goi.aspx" class="button button-secondary">Hủy</a>
+        </div>
+        </div>
         <script src="<%: ResolveUrl("~/Scripts/ftb-tuong-thich.js") %>"></script>
         <script src="<%: ResolveUrl("~/Scripts/goi-quan-tri.js") %>" defer></script>
     </asp:PlaceHolder>

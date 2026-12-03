@@ -61,7 +61,8 @@ public partial class UngDung : HttpApplication
         }
 
         if (quanTri && taiKhoan.VaiTro != "admin"
-            && (LaTrang(trang, "~/Admin/TaiKhoan.aspx") || LaTrang(trang, "~/Admin/TaiKhoanSua.aspx")))
+            && (LaTrang(trang, "~/Admin/TaiKhoan.aspx") || LaTrang(trang, "~/Admin/TaiKhoanSua.aspx")
+                || LaTrang(trang, "~/Admin/TaiKhoanXacNhan.aspx")))
             TraLoi(403, "Chỉ quản trị viên được quản lý tài khoản.");
     }
 

@@ -34,3 +34,12 @@ Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. N
 6. Thử đăng nhập bằng tài khoản staff. Nhân viên quản lý danh mục và chỉnh sửa nội dung, slot, ảnh và tùy chọn của gói. Quản trị viên có quyền thêm hoặc xóa gói và đổi giá.
 
 Ảnh portfolio tải lên nằm ở `src/NaSmith.Web/Images/portfolio/tai-len/`. Ảnh tham chiếu của đơn nằm trong `src/NaSmith.Web/App_Data/Uploads/`.
+
+## Quản trị tài khoản
+
+1. Đăng nhập bằng admin và chọn **Tài khoản** ở thanh điều hướng quản trị. Tìm theo họ tên, email hoặc điện thoại. Có thể lọc theo vai trò hoặc trạng thái, sắp xếp danh sách và xem 10 tài khoản mỗi trang. [Danh sách tài khoản mẫu](../README.md#thử-quản-trị-tài-khoản-f06)
+2. Chọn **Thêm tài khoản**. Nhập họ tên, email, điện thoại, vai trò và mật khẩu ban đầu từ 12 đến 128 ký tự, rồi nhập lại mật khẩu để xác nhận. Email và số điện thoại phải khác các tài khoản đã có, kể cả tài khoản đã xóa.
+3. Chọn **Sửa** để cập nhật hồ sơ hoặc vai trò. Để thay đổi trạng thái, chọn **Khóa** hoặc **Mở khóa** rồi xác nhận. Khóa tài khoản kết thúc các phiên hiện tại và ngăn đăng nhập. Mở khóa cho phép đăng nhập lại bằng mật khẩu hiện tại.
+4. Trong trang sửa, nhập mật khẩu mới hai lần rồi chọn **Đặt lại mật khẩu**. Các phiên cũ hết hiệu lực và người dùng cần dùng mật khẩu mới.
+5. Chọn **Xóa** rồi xác nhận. Tài khoản chuyển sang bộ lọc **Đã xóa** và lịch sử đơn vẫn được giữ. Nếu tài khoản còn đơn đang mở, trang sửa cho biết số đơn và cho phép khóa thay thế.
+6. Bạn có thể cập nhật hồ sơ của chính mình, còn vai trò và trạng thái của bạn được hệ thống bảo vệ. Hệ thống luôn giữ ít nhất một quản trị viên đang hoạt động.

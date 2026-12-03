@@ -551,6 +551,60 @@ Mọi trang quản trị kế thừa `TrangCoCsrf` (form Web Forms dùng `ViewSt
 7. Hai tab cùng sửa một gói: tab lưu sau nhận thông báo xung đột, dữ liệu tab trước giữ nguyên. POST thiếu CSRF → 403.
 8. Toàn bộ truy cập dữ liệu đi qua `DAO_CoSo` → `SqlDataAccess`. 1440, 768, 390 px không cuộn ngang trang; bảng quản trị cuộn ngang trong khung riêng nếu chật.
 
+### 5.5 F06 — Quản trị tài khoản (chi tiết triển khai)
+
+Nhánh `features/quan-tri-tai-khoan` tách từ `features/quan-tri-danh-muc-goi`. Lấy dòng điểm **QT Tài khoản 1,00** và củng cố **Phân quyền 0,25** (staff bị chặn module tài khoản). Module chỉ dành cho **admin**.
+
+**Chuẩn giao diện quản trị (yêu cầu của khách, 2026-12-03: "trang quản trị cũng không được làm xấu").** Áp cho F06 **và rà lại toàn bộ trang quản trị F05** (Tổng quan, Danh mục, Gói) để mọi trang cùng một hệ thống, theo mục 1.5:
+
+1. **Đầu trang thống nhất**: tiêu đề serif bên trái, một dòng mô tả ngắn màu phụ bên dưới, nút thao tác chính (tím) căn phải cùng hàng tiêu đề; trên 390 px nút xuống dưới tiêu đề, rộng toàn cột.
+2. **Thanh lọc một hàng** trên desktop: ô tìm kiếm rộng nhất, các bộ lọc thả xuống cùng chiều cao 44 px, nút **Lọc** phụ và liên kết **Xóa lọc**; hiện số kết quả ("12 tài khoản"). Trên điện thoại xếp 2 cột rồi 1 cột, không để nhãn bị bẻ dòng xấu.
+3. **Bảng**: chữ 14–15 px, hàng cao tối thiểu 56 px, đường kẻ ngang mảnh, không kẻ dọc, đầu cột chữ hoa nhỏ giãn `.08em`, số căn phải tabular. **Không cột nào bị bẻ chữ từng từ** ("Hiển / thị"): đặt độ rộng tối thiểu hoặc `white-space: nowrap` cho cột trạng thái, ngày, giá, thao tác; cột tên được xuống dòng. Bảng rộng cuộn ngang trong khung riêng có bóng mờ báo còn nội dung, cột đầu dính trái nếu cần.
+4. **Nhãn trạng thái** (badge) bo 999 px, nền nhạt + chữ đậm cùng tông (`--ok`, `--warn`, `--error`, trung tính), luôn có chữ. Vai trò cũng là badge trung tính.
+5. **Thao tác dòng** gom ở cột cuối căn phải: liên kết chữ **Sửa**, nút phụ nhỏ, nút nguy hiểm chữ đỏ. Không dùng `window.confirm`; xóa/khóa đi qua **trang hoặc khối xác nhận** nêu rõ hậu quả, nút nguy hiểm và nút **Hủy**.
+6. **Form** chia nhóm bằng tiêu đề nhỏ và đường kẻ, lưới 2 cột trên desktop (1 cột dưới 768 px), nhãn trên ô, gợi ý xám dưới ô, lỗi đỏ có chữ; thanh nút cuối form: **Lưu** (chính) + **Hủy** (phụ). Vùng nguy hiểm (xóa, khóa, đặt lại mật khẩu) tách riêng cuối trang, viền `--error` nhạt.
+7. **Trạng thái rỗng** có câu giải thích và nút hành động; thông báo flash sau thao tác ở đầu nội dung, tự có `role="status"`.
+8. **Sidebar** cố định trên desktop, mục hiện tại có vạch tím trái + chữ đậm; tên người dùng và vai trò ở đáy sidebar. Mục **Tài khoản** chỉ hiện với admin.
+9. Kiểm tra bằng ảnh chụp ở **1440, 1024, 768, 390 px** cho từng trang quản trị; không cuộn ngang trang, không chữ chồng, không cột bẻ từng từ, các mép trái thẳng hàng.
+10. **Không hiện tài khoản/mật khẩu demo ở bất kỳ trang nào** (chỉ ghi trong README và hướng dẫn).
+
+**Quy tắc nghiệp vụ** (kiểm tra ở trang **và** trong procedure qua `@NguoiThucHienId`, procedure tự đọc vai trò):
+
+- Chỉ admin đang hoạt động dùng được mọi thao tác. Staff/khách gọi procedure → lỗi; trang trả 403. `Admin/Web.config` thêm `location` cho `TaiKhoan*.aspx` chỉ cho `admin`.
+- **Thêm**: họ tên, email, số điện thoại (chuẩn hóa và kiểm tra như `HoSoTaiKhoan`), vai trò, mật khẩu ban đầu + xác nhận (quy tắc F02, băm BCrypt Enhanced cost 11 ở C#). Email/SĐT trùng (kể cả tài khoản đã xóa mềm) → thông báo cụ thể.
+- **Sửa**: họ tên, email, SĐT, vai trò, hoạt động. Đổi vai trò hoặc khóa → tăng `PhienBanXacThuc` (người đó bị đăng xuất ở yêu cầu kế tiếp). Khóa lạc quan theo `PhienBanXacThuc` hoặc cột `PhienBanHoSo` mới.
+- **Đặt lại mật khẩu**: khối riêng trong trang sửa, mật khẩu mới + xác nhận, tăng `PhienBanXacThuc`.
+- **Khóa/Mở**: đổi `HoatDong`, có bước xác nhận.
+- **Xóa**: xóa mềm (`DaXoa = 1`, `HoatDong = 0`, tăng `PhienBanXacThuc`); từ chối khi khách còn đơn đang mở (`cho_xac_nhan` … `cho_thanh_toan`), báo số đơn và gợi ý khóa thay thế. Đơn cũ vẫn giữ tên khách.
+- **Bảo vệ admin**: không tự khóa, tự xóa, tự hạ vai trò chính mình; không thao tác nào được làm số admin đang hoạt động về 0 (kiểm tra dưới khóa `UPDLOCK, HOLDLOCK`).
+- Danh sách mặc định ẩn tài khoản đã xóa; bộ lọc trạng thái có **Đã xóa** để xem lại.
+
+**Dữ liệu**
+
+| File | Nội dung |
+| --- | --- |
+| `database/014_quan_tri_tai_khoan_schema.sql` | Cột `NgayCapNhat` (và `PhienBanHoSo` nếu dùng) cho `TAI_KHOAN`, chỉ mục tìm kiếm theo vai trò/trạng thái. Chạy lại an toàn. |
+| `database/015_quan_tri_tai_khoan_procedures.sql` | `sp_QT_TaiKhoan_DanhSach` (tìm họ tên/email/SĐT, lọc vai trò, trạng thái hoạt động/khóa/đã xóa, sắp xếp, phân trang 10, kèm số đơn và số đơn đang mở), `sp_QT_TaiKhoan_Lay`, `sp_QT_TaiKhoan_Them`, `sp_QT_TaiKhoan_Sua`, `sp_QT_TaiKhoan_DatMatKhau`, `sp_QT_TaiKhoan_KhoaMo`, `sp_QT_TaiKhoan_Xoa`. Mã lỗi `55001`–`55009`, mỗi mã một thông báo tiếng Việt cố định. `sp_QT_TongQuan` thêm số tài khoản khách cho dashboard (chỉ hiện với admin). |
+| `database/demo/003_tai_khoan_mau.sql` | 8 tài khoản khách mẫu tên tiếng Việt tự nhiên, email `@nasmith.test`, SĐT `09000000xx`, cùng hash mật khẩu demo; một tài khoản bị khóa, một nhân viên thứ hai, để danh sách có đủ trạng thái lúc chấm. Chạy lại không trùng, không đổi tài khoản thật. |
+
+**Trang**
+
+| Trang | Nội dung |
+| --- | --- |
+| `Admin/TaiKhoan.aspx` | Đầu trang + **Thêm tài khoản**; thanh lọc (tìm, vai trò, trạng thái, sắp xếp); bảng: họ tên (kèm "Bạn" với tài khoản đang đăng nhập), email, SĐT, vai trò, trạng thái, số đơn, ngày tạo, thao tác **Sửa / Khóa hoặc Mở / Xóa** (ẩn với chính mình và khi bị chặn). Phân trang. |
+| `Admin/TaiKhoanSua.aspx[?id=]` | Thêm/sửa theo chuẩn form ở trên; nhóm *Thông tin*, *Vai trò và trạng thái*, (khi thêm) *Mật khẩu ban đầu*; khi sửa có thêm thẻ tóm tắt (ngày tạo, số đơn, đơn đang mở) và vùng nguy hiểm: *Đặt lại mật khẩu*, *Khóa/Mở*, *Xóa*. |
+| `Admin/TaiKhoanXacNhan.aspx?id=&thaoTac=khoa|mo|xoa` | Trang xác nhận nêu tên tài khoản, hậu quả (bị đăng xuất, không đăng nhập được, đơn đang mở), nút nguy hiểm + **Hủy**. POST có CSRF. |
+
+**Nghiệm thu F06**
+
+1. Admin: thêm tài khoản khách mới → đăng nhập được bằng mật khẩu đã đặt; sửa họ tên/vai trò → hiện đúng trong danh sách; khóa → tài khoản đó đang đăng nhập bị đẩy ra và không đăng nhập lại được; mở → đăng nhập lại được; xóa mềm tài khoản không có đơn mở → biến mất khỏi danh sách mặc định, còn trong bộ lọc **Đã xóa**.
+2. Xóa khách còn đơn đang mở → bị từ chối kèm số đơn. Email/SĐT trùng → thông báo đúng ô.
+3. Admin không tự khóa/xóa/hạ vai trò mình; khi chỉ còn một admin hoạt động, mọi thao tác làm mất admin cuối đều bị từ chối (thử cả gọi procedure trực tiếp).
+4. Staff mở `/Admin/TaiKhoan*.aspx` → 403, không thấy mục **Tài khoản** trong sidebar; gọi procedure với Id staff → lỗi. Khách vào `/Admin` bị chặn. POST thiếu CSRF → 403.
+5. Đặt lại mật khẩu → mật khẩu cũ không còn dùng được, phiên cũ bị đăng xuất.
+6. Giao diện: mọi trang quản trị (kể cả F05) đạt 10 điểm chuẩn ở trên; ảnh chụp 1440/1024/768/390 không lỗi bố cục.
+7. Nạp lại `nap-database.cmd` và `-Demo` hai lần: không lỗi, không trùng, tài khoản mẫu đủ trạng thái.
+
 ---
 
 ## 6. Nghiệm thu

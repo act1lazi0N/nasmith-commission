@@ -102,6 +102,11 @@ public abstract class TrangQuanTriCatalog : TrangTaiKhoan
         return Convert.ToString(giaTri, CultureInfo.InvariantCulture);
     }
 
+    protected static void ChuanHoaBang(GridView bang)
+    {
+        if (bang.HeaderRow != null) bang.HeaderRow.TableSection = TableRowSection.TableHeader;
+    }
+
     protected static string UrlSua(string trang, object id)
     {
         return "~/Admin/" + trang + "Sua.aspx?id=" + So(id);
