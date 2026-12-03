@@ -48,6 +48,26 @@ Mở **Bảng giá & portfolio**, chọn một gói còn slot, chọn phụ phí
 
 Ảnh portfolio quản trị nằm ở `src/NaSmith.Web/Images/portfolio/tai-len/`. Giữ thư mục này khi sao chép database sang một máy khác có dùng các ảnh tải lên. [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md)
 
+## Thử quản trị tài khoản F06
+
+1. Nạp với `database\nap-database.cmd -Demo`, đăng nhập bằng admin rồi mở **Tài khoản**. Thử tìm theo tên, email hoặc điện thoại. Dùng bộ lọc **Đã khóa** và chuyển trang trong danh sách chưa xóa.
+2. Tạo một tài khoản khách với mật khẩu ít nhất 12 ký tự. Dùng một hồ sơ trình duyệt khác để đăng nhập bằng tài khoản mới. Trong quản trị, sửa hồ sơ, đổi vai trò, khóa rồi mở khóa và đặt lại mật khẩu. Đổi vai trò, khóa hoặc đặt lại mật khẩu làm phiên cũ hết hiệu lực.
+3. Xóa tài khoản thử khi không còn đơn đang mở. Mở bộ lọc **Đã xóa** để xem lại. Tài khoản khách demo có đơn đang mở nên chỉ có thể khóa. Thử đăng nhập bằng staff để kiểm tra mục **Tài khoản** chỉ có với admin.
+
+Các tài khoản bổ sung bên dưới dùng cùng mật khẩu với bảng tài khoản demo ở trên. Chạy lại `-Demo` giữ nguyên thay đổi trên các tài khoản bổ sung. Email mẫu được ẩn trên giao diện.
+
+| Họ và tên | Email | Số điện thoại | Vai trò ban đầu | Trạng thái ban đầu |
+| --- | --- | --- | --- | --- |
+| Nguyễn Minh Anh | `minh-anh@nasmith.test` | `0900000011` | Khách hàng | Hoạt động |
+| Trần Gia Hân | `gia-han@nasmith.test` | `0900000012` | Khách hàng | Hoạt động |
+| Lê Hoàng Nam | `hoang-nam@nasmith.test` | `0900000013` | Khách hàng | Hoạt động |
+| Phạm Thảo Vy | `thao-vy@nasmith.test` | `0900000014` | Khách hàng | Hoạt động |
+| Võ Nhật Linh | `nhat-linh@nasmith.test` | `0900000015` | Khách hàng | Hoạt động |
+| Đặng Hải Yến | `hai-yen@nasmith.test` | `0900000016` | Khách hàng | Hoạt động |
+| Bùi Khánh Duy | `khanh-duy@nasmith.test` | `0900000017` | Khách hàng | Hoạt động |
+| Đỗ Thanh Trúc | `thanh-truc@nasmith.test` | `0900000018` | Khách hàng | Đã khóa |
+| Ngô Mai Phương | `mai-phuong@nasmith.test` | `0900000019` | Nhân viên | Hoạt động |
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.

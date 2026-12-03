@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -29,13 +28,13 @@ public partial class QuanTriGoi : TrangQuanTriCatalog
         });
     }
 
-    protected void Loc(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => Nap(1)); }
-    protected void TrangTruoc(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => Nap(Trang - 1)); }
-    protected void TrangSau(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => Nap(Trang + 1)); }
+    protected void Loc(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => { HuyXoa(sender, e); Nap(1); }); }
+    protected void TrangTruoc(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => { HuyXoa(sender, e); Nap(Trang - 1); }); }
+    protected void TrangSau(object sender, EventArgs e) { GhiQuanTri(lit_loi, () => { HuyXoa(sender, e); Nap(Trang + 1); }); }
 
     protected void XuLyDong(object sender, GridViewCommandEventArgs e)
     {
-        if (e.CommandName != "XoaGoi") return;
+        if (e.CommandName != "HoiXoa") return;
         if (!LaAdmin)
         {
             BaoLoi(lit_loi, "Chỉ quản trị viên được xóa gói commission.", 403);
@@ -46,15 +45,46 @@ public partial class QuanTriGoi : TrangQuanTriCatalog
         {
             var dong = (GridViewRow)((Control)e.CommandSource).NamingContainer;
             DataKey khoa = gv_goi.DataKeys[dong.RowIndex];
-            Dao.XoaGoi((int)khoa["Id"], (int)khoa["PhienBan"]);
+            ViewState["XoaId"] = khoa["Id"];
+            ViewState["XoaPhienBan"] = khoa["PhienBan"];
+            lit_ten_xoa.Text = (string)khoa["Ten"];
+            lit_don_mo.Text = "Đơn đang mở có gói này: " + So(khoa["SoDonMo"]) + ".";
+            pnl_xac_nhan.Visible = true;
+            btn_xoa.Focus();
+        });
+    }
+
+    protected void Xoa(object sender, EventArgs e)
+    {
+        if (!LaAdmin)
+        {
+            BaoLoi(lit_loi, "Chỉ quản trị viên được xóa gói commission.", 403);
+            return;
+        }
+        GhiQuanTri(lit_loi, () =>
+        {
+            if (!(ViewState["XoaId"] is int) || !(ViewState["XoaPhienBan"] is int) || !pnl_xac_nhan.Visible)
+                return;
+            Dao.XoaGoi((int)ViewState["XoaId"], (int)ViewState["XoaPhienBan"]);
             ChuyenTrang("~/Admin/Goi.aspx?tb=xoa");
         });
     }
 
-    protected static string XacNhanXoa(int soDon)
+    protected void HuyXoa(object sender, EventArgs e)
     {
-        string thongBao = "Xóa gói này? Số đơn đang mở có gói này: " + So(soDon) + ".";
-        return "return confirm(" + HttpUtility.JavaScriptStringEncode(thongBao, true) + ");";
+        ViewState.Remove("XoaId");
+        ViewState.Remove("XoaPhienBan");
+        pnl_xac_nhan.Visible = false;
+    }
+
+    protected static string KieuTrangThai(object trangThai)
+    {
+        switch (Convert.ToString(trangThai))
+        {
+            case "hien_thi": return "admin-badge-ok";
+            case "het_slot": return "admin-badge-warn";
+            default: return "admin-badge-muted";
+        }
     }
 
     protected static string TenTrangThai(object trangThai)
@@ -75,10 +105,15 @@ public partial class QuanTriGoi : TrangQuanTriCatalog
             ddl_trang_thai.SelectedValue, ddl_sap_xep.SelectedValue, trang);
         gv_goi.DataSource = duLieu.Tables[0];
         gv_goi.DataBind();
+        ChuanHoaBang(gv_goi);
 
         DataRow phanTrang = duLieu.Tables[1].Rows[0];
         Trang = (int)phanTrang["Trang"];
         int soTrang = (int)phanTrang["SoTrang"];
+        int tong = (int)phanTrang["Tong"];
+        khung_bang.Visible = tong > 0;
+        ph_trong.Visible = tong == 0;
+        lit_so_ket_qua.Text = So(tong) + " gói commission";
         pnl_trang.Visible = soTrang > 1;
         btn_truoc.Enabled = Trang > 1;
         btn_sau.Enabled = Trang < soTrang;

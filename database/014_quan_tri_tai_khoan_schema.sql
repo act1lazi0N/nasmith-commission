@@ -1,0 +1,19 @@
+USE [CommissionNaSmith];
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH(N'dbo.TAI_KHOAN', N'NgayCapNhat') IS NULL
+    ALTER TABLE dbo.TAI_KHOAN ADD NgayCapNhat datetime2(0) NOT NULL
+        CONSTRAINT DF_TAI_KHOAN_NgayCapNhat DEFAULT (SYSUTCDATETIME());
+
+IF COL_LENGTH(N'dbo.TAI_KHOAN', N'PhienBanHoSo') IS NULL
+    ALTER TABLE dbo.TAI_KHOAN ADD PhienBanHoSo rowversion NOT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.TAI_KHOAN')
+    AND name = N'IX_TAI_KHOAN_VaiTro_TrangThai')
+    CREATE INDEX IX_TAI_KHOAN_VaiTro_TrangThai ON dbo.TAI_KHOAN (VaiTro, DaXoa, HoatDong);
+
+COMMIT TRANSACTION;
+GO
