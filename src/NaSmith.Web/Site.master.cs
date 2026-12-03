@@ -10,6 +10,7 @@ public partial class KhungKhach : MasterPage
         DanhTinhTaiKhoan taiKhoan = XacThucTaiKhoan.HienTai(Context);
         lnk_dang_nhap.Visible = taiKhoan == null;
         lnk_tai_khoan.Visible = taiKhoan != null;
+        lnk_don_cua_toi.Visible = taiKhoan != null;
         lnk_dang_xuat.Visible = taiKhoan != null;
         lnk_quan_tri.Visible = taiKhoan != null && XacThucTaiKhoan.LaQuanTri(taiKhoan.VaiTro);
         lit_so_dong_gio.Text = GioCommission.Lay(Session).Count.ToString(CultureInfo.InvariantCulture);
@@ -24,6 +25,8 @@ public partial class KhungKhach : MasterPage
             lnk_gio.Attributes["aria-current"] = "page";
             lnk_dang_nhap.HRef = "~/DangNhap.aspx?tiep=gio";
         }
+        if (string.Equals(trang, "~/DonCuaToi.aspx", StringComparison.OrdinalIgnoreCase))
+            lnk_don_cua_toi.Attributes["aria-current"] = "page";
         if (string.Equals(trang, "~/DangNhap.aspx", StringComparison.OrdinalIgnoreCase))
             lnk_dang_nhap.Attributes["aria-current"] = "page";
         if (string.Equals(trang, "~/TaiKhoan.aspx", StringComparison.OrdinalIgnoreCase))

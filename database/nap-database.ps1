@@ -57,7 +57,9 @@ try {
 SET NOCOUNT ON;
 SELECT (SELECT COUNT_BIG(*) FROM dbo.DANH_MUC) AS [SoDanhMuc],
        (SELECT COUNT_BIG(*) FROM dbo.GOI_COMMISSION) AS [SoGoi],
-       (SELECT COUNT_BIG(*) FROM dbo.ANH_PORTFOLIO) AS [SoAnh];
+       (SELECT COUNT_BIG(*) FROM dbo.ANH_PORTFOLIO) AS [SoAnh],
+       (SELECT COUNT_BIG(*) FROM dbo.DON_COMMISSION) AS [SoDon],
+       (SELECT COUNT_BIG(*) FROM dbo.DIEU_KHOAN) AS [SoPhienBanDieuKhoan];
 '@
     & $sqlCmd.Source @sqlArguments -d $databaseName -Q $catalogCounts
     if ($LASTEXITCODE -ne 0) {

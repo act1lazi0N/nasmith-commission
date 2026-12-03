@@ -57,6 +57,8 @@ public partial class DangNhap : TrangTaiKhoan
         if (tiep == "matkhau") return "~/DoiMatKhau.aspx";
         if (tiep == "taikhoan") return "~/TaiKhoan.aspx";
         if (tiep == "gio") return "~/GioCommission.aspx";
+        if (tiep == "dat") return "~/DatCommission.aspx";
+        if (tiep == "don") return "~/DonCuaToi.aspx";
         return XacThucTaiKhoan.LaQuanTri(vaiTro) ? "~/Admin/Default.aspx" : "~/TaiKhoan.aspx";
     }
 }

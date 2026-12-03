@@ -24,6 +24,13 @@ Giới hạn đăng nhập là 10 lượt mỗi tài khoản và 40 lượt mỗ
 
 Mở **Bảng giá & portfolio**, chọn một gói còn slot, chọn phụ phí và bấm **Thêm vào giỏ**. Có thể thêm cùng một gói với cấu hình khác rồi sửa, lưu hoặc xóa từng tác phẩm trong **Giỏ**. Tạm tính dùng giá hiện hành. Bấm **Đăng nhập** từ trang giỏ để quay lại giỏ đang có sau khi đăng nhập. Đăng xuất sẽ xóa giỏ của phiên.
 
+## Thử gửi yêu cầu và theo dõi đơn F04
+
+1. Hoàn thành bước **Tài khoản demo F02** rồi nạp bằng `database\nap-database.cmd -Demo`. Lần nạp mới với demo có chín đơn của `demo-khach` và một phiên bản điều khoản. Sáu đơn đang xử lý giữ slot. Chạy lại giữ nguyên đơn và số slot đã dùng.
+2. Đăng nhập `demo-khach@nasmith.test` và mở **Đơn của tôi**. Đơn **Cô gái giữa mùa hoa** có ba cập nhật tiến độ. Mở một đơn chờ đặt cọc hoặc chờ thanh toán để xem hướng dẫn chuyển khoản. Các thông tin ngân hàng trong `Web.config` là dữ liệu demo.
+3. Thêm hai tác phẩm còn slot vào giỏ, chọn **Gửi yêu cầu**, nhập brief từ 30 ký tự, đính kèm ảnh JPEG hoặc PNG nếu cần và tích đồng ý điều khoản. Xác nhận đơn mới chứa cả hai tác phẩm, giữ đúng slot, và giỏ đã trống.
+4. Trong chi tiết đơn mới, mở **Hủy đơn** rồi xác nhận. Kiểm tra trạng thái và số slot trên bảng giá. Dùng tài khoản khác để kiểm tra đường dẫn chi tiết đơn và ảnh tham chiếu trả 404.
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.
