@@ -663,7 +663,7 @@ a {
     padding-top: 24px;
 }
 
-.admin-section h2, .admin-section p, .auth-demo h2 { margin: 0; }
+.admin-section h2, .admin-section p { margin: 0; }
 .admin-section .button, .admin-main > .button { justify-self: start; }
 
 .admin-metrics {
@@ -733,8 +733,6 @@ a {
 .admin-portfolio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
 .admin-photo { display: grid; align-content: start; gap: 8px; border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 12px; }
 .admin-uploads summary { min-height: 44px; padding-block: 8px; color: var(--accent); cursor: pointer; }
-.auth-layout > .auth-demo { grid-column: 1 / -1; min-width: 0; }
-.auth-demo td:first-child { white-space: nowrap; }
 .detail-description ul { list-style: disc; }
 .detail-description ol { list-style: decimal; }
 .detail-description ul, .detail-description ol { padding-inline-start: 24px; }

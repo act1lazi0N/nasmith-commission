@@ -24,21 +24,5 @@
             <p class="account-links">Chưa có tài khoản? <a runat="server" href="~/DangKy.aspx">Đăng ký</a></p>
         </section>
         <ns:TranhTaiKhoan runat="server" />
-        <asp:PlaceHolder ID="ph_demo" runat="server" Visible="false">
-            <section class="card auth-demo" aria-labelledby="tai-khoan-demo">
-                <h2 id="tai-khoan-demo">Tài khoản demo</h2>
-                <p>Mật khẩu chung <code>nasmith-demo</code>. Dùng với dữ liệu thử trên máy cục bộ.</p>
-                <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Danh sách tài khoản demo">
-                    <table class="admin-table">
-                        <thead><tr><th scope="col">Email</th><th scope="col">Số điện thoại</th><th scope="col">Vai trò</th></tr></thead>
-                        <tbody>
-                            <tr><td>demo-khach@nasmith.test</td><td>0900000001</td><td>Khách hàng</td></tr>
-                            <tr><td>demo-staff@nasmith.test</td><td>0900000002</td><td>Nhân viên</td></tr>
-                            <tr><td>demo-admin@nasmith.test</td><td>0900000003</td><td>Quản trị viên</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </asp:PlaceHolder>
     </div>
 </asp:Content>

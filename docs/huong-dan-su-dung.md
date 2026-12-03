@@ -16,7 +16,7 @@ Chọn **Đăng nhập**, rồi nhập email hoặc số điện thoại và m�
 | demo-staff@nasmith.test | 0900000002 | Nhân viên | `nasmith-demo` |
 | demo-admin@nasmith.test | 0900000003 | Quản trị viên | `nasmith-demo` |
 
-Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. Nếu số điện thoại demo đã thuộc tài khoản khác, bản nạp sẽ báo lỗi. Đặt `NaSmith.CheDoDemo=false` trong `Web.config` nếu cần ẩn bảng trên trang đăng nhập.
+Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. Nếu số điện thoại demo đã thuộc tài khoản khác, bản nạp sẽ báo lỗi.
 
 ## Xem phía khách
 

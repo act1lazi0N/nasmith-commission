@@ -22,7 +22,7 @@ Chạy `database\nap-database.cmd -Demo` để tạo tài khoản và đơn mẫ
 | `demo-staff@nasmith.test` | `0900000002` | Nhân viên | `nasmith-demo` |
 | `demo-admin@nasmith.test` | `0900000003` | Quản trị viên | `nasmith-demo` |
 
-Đặt `NaSmith.CheDoDemo=false` trong `Web.config` để ẩn bảng tài khoản trên trang đăng nhập. Dùng các hồ sơ trình duyệt riêng khi thử đồng thời các vai trò. Staff và admin vào tổng quan quản trị sau khi đăng nhập.
+Dùng các hồ sơ trình duyệt riêng khi thử đồng thời các vai trò. Staff và admin vào tổng quan quản trị sau khi đăng nhập.
 
 Giới hạn đăng nhập là 10 lượt mỗi tài khoản và 40 lượt mỗi IP trong 5 phút trên một tiến trình IIS Express. Đổi mật khẩu yêu cầu đăng nhập lại trên mọi phiên.
 
