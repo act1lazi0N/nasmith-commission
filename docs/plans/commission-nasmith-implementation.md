@@ -85,6 +85,13 @@ Năm DLL lấy theo bộ phiên bản đã kiểm tra trong `packages.config` v�
 - Clone về, mở solution, View in Browser là chạy, không cần mạng hay NuGet.
 - Nâng phiên bản: tải package từ nuget.org, thay DLL trong `Bin`, cập nhật bảng phiên bản trong `README` và binding redirect, cùng một commit.
 
+**Thư viện bắt buộc từ LTWEB (yêu cầu mới, 2026-12-03).** Đồ án phải dùng **FreeTextBox 3.1.6** (bản miễn phí) và **SqlDataAccess 1.0.0.0**, chép nguyên trạng từ `LTWEB/FreeTextBox.dll` và `LTWEB/SqlDataAccess.dll`. Hai DLL nằm ở `lib/`; `lib/README.md` ghi phiên bản, SHA-256 và cách dùng. `Bin` có `*.dll.refresh` trỏ về `..\..\lib\` và commit sẵn chính DLL đó, giống BCrypt ở trên.
+
+| Thư viện | Dùng ở đâu | Feature |
+| --- | --- | --- |
+| SqlDataAccess | `DAO_CoSo` gọi `DataAccess.SqlDataAccess.ExecuteDataset/ExecuteNonQuery/ExecuteScalar` với `CommandType.StoredProcedure` và tham số có kiểu, kể cả tham số bảng. Không DAO nào tự tạo `SqlCommand`. Giữ nguyên chữ ký `TruyVan` để các DAO cũ không phải sửa. | Chuyển ngay sau khi F04 xong, cùng nhánh `features/dat-commission`. |
+| FreeTextBox | Ô **Mô tả** trong form quản trị Gói commission. Thanh công cụ tối giản, không chế độ HTML, không thư viện ảnh. Lọc HTML theo danh sách cho phép trước khi lưu và khi hiển thị ở `ChiTietGoi.aspx`. Có lớp vá tương thích trình duyệt mới. | F05. |
+
 ### 1.2 Chỉ một cổng: HTTP 8088
 
 Website khởi động bằng Web Preview của Visual Studio (chuột phải `Default.aspx` → **View in Browser**, hoặc Ctrl+F5).
