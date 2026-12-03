@@ -17,6 +17,10 @@
                 <nav class="site-nav" aria-label="Điều hướng chính">
                     <a id="lnk_trang_chu" runat="server" href="~/Default.aspx">Trang chủ</a>
                     <a id="lnk_bang_gia" runat="server" href="~/BangGia.aspx">Bảng giá &amp; portfolio</a>
+                    <a id="lnk_dang_nhap" runat="server" href="~/DangNhap.aspx">Đăng nhập</a>
+                    <a id="lnk_tai_khoan" runat="server" href="~/TaiKhoan.aspx" visible="false">Tài khoản</a>
+                    <a id="lnk_quan_tri" runat="server" href="~/Admin/Default.aspx" visible="false">Quản trị</a>
+                    <a id="lnk_dang_xuat" runat="server" href="~/DangXuat.aspx" visible="false">Đăng xuất</a>
                 </nav>
             </div>
         </header>

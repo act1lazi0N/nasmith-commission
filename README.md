@@ -6,11 +6,19 @@ Website commission minh họa của NaSmith bằng ASP.NET Web Forms, C#, .NET F
 
 1. Chuẩn bị Visual Studio với workload **ASP.NET and web development**, .NET Framework 4.8 Developer Pack và IIS Express. Đảm bảo `SqlLocalDB.exe` và `sqlcmd.exe` có trong `PATH`.
 2. Chạy [`database/nap-database.cmd`](database/nap-database.cmd). Script nạp `CommissionNaSmith` trên `(localdb)\MSSQLLocalDB` và giữ dữ liệu đã chỉnh sửa khi chạy lại. Lần nạp mới có 5 danh mục, 12 gói và 12 ảnh. Khi chạy tự động, gọi `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\database\nap-database.ps1`.
-3. Mở [`CommissionNaSmith.sln`](CommissionNaSmith.sln). Trong `NaSmith.Web`, nhấp phải `Default.aspx` và chọn **View in Browser** để mở [trang chủ](http://localhost:8088/). Từ đó vào **Bảng giá & portfolio**, rồi mở chi tiết một gói. `/Admin` chỉ cho `admin` hoặc `staff` sau khi F02 có đăng nhập.
+3. Mở [`CommissionNaSmith.sln`](CommissionNaSmith.sln). Trong `NaSmith.Web`, nhấp phải `Default.aspx` và chọn **View in Browser** để mở [trang chủ](http://localhost:8088/). Từ đó vào **Bảng giá & portfolio**, hoặc **Đăng nhập** để dùng tài khoản.
 
 Kết nối LocalDB mặc định dùng Windows Authentication qua `ConnectionStrings.example.config`. Cấu hình riêng có thể đặt trong `ConnectionStrings.config` rồi đổi `configSource` trên máy đó.
 
 F01 dùng giá, slot và tùy chọn demo để trình diễn catalog. Các ảnh mẫu có ghi tên tác giả và giấy phép. [Nguồn ảnh F01](docs/catalog-assets.md)
+
+## Tài khoản demo F02
+
+1. Mở `/DangKy.aspx` và đăng ký `demo-khach@nasmith.test`, `demo-staff@nasmith.test` và `demo-admin@nasmith.test`. Mỗi tài khoản dùng một số điện thoại riêng và mật khẩu do bạn đặt, từ 12 đến 128 ký tự.
+2. Chạy `database\nap-database.cmd -Demo` trên LocalDB của dự án. Script cấp đúng vai trò cho ba tài khoản đã đăng ký và giữ nguyên mật khẩu. Nếu đã đăng nhập trước khi được cấp vai trò, hãy đăng nhập lại.
+3. Dùng các hồ sơ trình duyệt riêng để thử đồng thời. Khách vào hồ sơ sau đăng nhập. Staff và admin vào tổng quan quản trị. `/Admin/TaiKhoan.aspx` và `/Admin/TaiKhoanSua.aspx` dành cho admin, giao diện quản lý tài khoản nằm ở F06.
+
+Giới hạn đăng nhập là 10 lượt mỗi tài khoản và 40 lượt mỗi IP trong 5 phút trên một tiến trình IIS Express. Đổi mật khẩu yêu cầu đăng nhập lại trên mọi phiên.
 
 ## Phụ thuộc đi kèm
 
