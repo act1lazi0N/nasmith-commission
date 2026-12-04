@@ -39,7 +39,8 @@ public partial class UngDung : HttpApplication
             || trang.StartsWith("~/Admin/", StringComparison.OrdinalIgnoreCase);
         bool matKhau = LaTrang(trang, "~/DoiMatKhau.aspx");
         bool dat = LaTrang(trang, "~/DatCommission.aspx");
-        bool don = LaTrang(trang, "~/DonCuaToi.aspx") || LaTrang(trang, "~/ChiTietDon.aspx");
+        bool don = LaTrang(trang, "~/DonCuaToi.aspx") || LaTrang(trang, "~/ChiTietDon.aspx")
+            || LaTrang(trang, "~/DanhGiaDon.aspx");
         bool canTaiKhoan = quanTri || matKhau || dat || don || LaTrang(trang, "~/TaiKhoan.aspx") || LaTrang(trang, "~/DangXuat.aspx");
         DanhTinhTaiKhoan taiKhoan = XacThucTaiKhoan.HienTai(Context);
 

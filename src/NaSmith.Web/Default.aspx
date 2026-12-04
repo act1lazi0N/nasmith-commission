@@ -1,5 +1,6 @@
 <%@ Page Language="C#" MasterPageFile="~/Site.master" CodeFile="Default.aspx.cs" Inherits="TrangChu" Title="NaSmith | Tranh vẽ theo yêu cầu" %>
 <%@ Register Src="~/Controls/TheGoiCommission.ascx" TagPrefix="ns" TagName="TheGoi" %>
+<%@ Register Src="~/Controls/DanhGiaCongKhai.ascx" TagPrefix="ns" TagName="DanhGiaCongKhai" %>
 
 <asp:Content ID="noi_dung" ContentPlaceHolderID="NoiDung" runat="server">
     <div class="trien-lam">
@@ -179,6 +180,7 @@
             </section>
         </asp:PlaceHolder>
 
+        <ns:DanhGiaCongKhai ID="danh_gia" runat="server" HienGoi="true" />
         <section class="loi-moi" aria-labelledby="tieu-de-loi-moi" data-hien-dan>
             <div>
                 <h2 id="tieu-de-loi-moi">Bạn muốn vẽ nhân vật nào?</h2>

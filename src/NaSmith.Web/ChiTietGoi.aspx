@@ -1,5 +1,6 @@
 <%@ Page Language="C#" MasterPageFile="~/Site.master" CodeFile="ChiTietGoi.aspx.cs" Inherits="ChiTietGoi" Title="Chi tiết gói | NaSmith" %>
 <%@ Register Src="~/Controls/LuaChonGio.ascx" TagPrefix="ns" TagName="LuaChonGio" %>
+<%@ Register Src="~/Controls/DanhGiaCongKhai.ascx" TagPrefix="ns" TagName="DanhGiaCongKhai" %>
 
 <asp:Content ID="noi_dung" ContentPlaceHolderID="NoiDung" runat="server">
     <nav class="breadcrumbs" aria-label="Đường dẫn">
@@ -53,4 +54,5 @@
             </div>
         </section>
     </div>
+    <ns:DanhGiaCongKhai ID="danh_gia" runat="server" />
 </asp:Content>

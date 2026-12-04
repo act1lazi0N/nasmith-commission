@@ -61,6 +61,7 @@ public partial class ChiTietGoi : TrangCatalog
             });
             rpt_tuy_chon.DataBind();
             pnl_them.Visible = goiHienHanh.SlotCon > 0;
+            danh_gia.Nap(new DAO_DANH_GIA().CongKhai(id, 6));
         });
     }
 

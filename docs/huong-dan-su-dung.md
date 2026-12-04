@@ -51,3 +51,9 @@ Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. N
 3. Mở **Sửa** để xử lý đơn. Admin đối chiếu giao dịch ngân hàng và nhập số tiền thực nhận cùng mã giao dịch. Xác nhận cọc chuyển đơn sang **Đang phác thảo**. Sau khi nhận đủ tiền và thực sự gửi tranh, cập nhật trạng thái **Đã giao**.
 4. Chọn **Đăng cập nhật** để gửi ghi chú cho khách. Có thể kèm một ảnh JPEG hoặc PNG tối đa 5 MB. Trong **Sửa cập nhật**, bỏ chọn **Hiển thị cho khách trong dòng thời gian** để ẩn bài và ảnh. Ảnh riêng tư được lưu tại `src/NaSmith.Web/App_Data/Uploads/tien-do/`.
 5. Để dọn một đơn đã hủy, chọn **Xóa** và xác nhận lưu trữ. Đơn vẫn còn trong bộ lọc **Đã lưu trữ**.
+
+## Đánh giá commission
+
+1. Khách mở đơn **Đã giao** và chọn **Đánh giá đơn**. Chọn gói, điền tên hiển thị, chấm từ 1 đến 5 sao và viết nhận xét. Mỗi gói trong đơn được đánh giá một lần. Tên và nhận xét xuất hiện công khai sau khi bài được duyệt.
+2. Staff và admin mở **Quản trị → Đánh giá** để xem hàng chờ. **Duyệt công khai** đưa bài lên trang chủ và chi tiết gói. **Ẩn đánh giá** gỡ bài khỏi hai nơi đó.
+3. Admin có thể nhập phản hồi khách đã đồng ý cho đăng, sửa nội dung đánh giá và xóa mềm. Xem các bài đã xóa bằng bộ lọc **Đã xóa**.

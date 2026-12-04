@@ -25,7 +25,8 @@ public partial class KhungKhach : MasterPage
             lnk_gio.Attributes["aria-current"] = "page";
             lnk_dang_nhap.HRef = "~/DangNhap.aspx?tiep=gio";
         }
-        if (string.Equals(trang, "~/DonCuaToi.aspx", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(trang, "~/DonCuaToi.aspx", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(trang, "~/DanhGiaDon.aspx", StringComparison.OrdinalIgnoreCase))
             lnk_don_cua_toi.Attributes["aria-current"] = "page";
         if (string.Equals(trang, "~/DangNhap.aspx", StringComparison.OrdinalIgnoreCase))
             lnk_dang_nhap.Attributes["aria-current"] = "page";

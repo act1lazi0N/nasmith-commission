@@ -76,6 +76,13 @@ Các tài khoản bổ sung bên dưới dùng cùng mật khẩu với bảng t
 4. Đăng một cập nhật tiến độ có ảnh. Kiểm tra chủ đơn thấy ảnh có watermark. Ẩn cập nhật trong trang sửa rồi kiểm tra nó biến mất khỏi dòng thời gian của khách.
 5. Với đơn **Chờ thanh toán**, dùng admin xác nhận khoản còn lại trước khi đánh dấu **Đã giao**. Với một đơn khác đã hủy, chọn **Xóa** → **Xác nhận lưu trữ** rồi dùng bộ lọc **Đã lưu trữ** để xem lại.
 
+## Thử đánh giá commission F08
+
+1. Nạp với `database\nap-database.cmd -Demo`. Trang chủ và chi tiết gói có các mục ghi rõ **Đánh giá mẫu**.
+2. Đăng nhập bằng khách demo. Từ **Đơn của tôi**, mở đơn đã giao **Phong cảnh bên hồ**, chọn **Đánh giá đơn** rồi điền tên hiển thị, số sao và nhận xét. Mỗi gói trong đơn được đánh giá một lần.
+3. Dùng staff vào **Quản trị → Đánh giá**, lọc **Chờ duyệt** và chọn **Duyệt công khai**. Mở trang chủ hoặc gói của đơn để xem đánh giá, sau đó thử **Ẩn đánh giá**.
+4. Dùng admin thêm hoặc sửa một nhận xét. Thử **Xóa đánh giá** và kiểm tra lại bằng bộ lọc **Đã xóa**.
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.

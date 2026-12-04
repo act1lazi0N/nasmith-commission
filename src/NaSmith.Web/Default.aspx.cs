@@ -38,6 +38,7 @@ public partial class TrangChu : TrangCatalog
 
             rpt_anh_mo_dau.DataSource = ChuanBiAnh(duLieu.Tables[4]);
             rpt_anh_mo_dau.DataBind();
+            danh_gia.Nap(new DAO_DANH_GIA().CongKhai(null, 3));
         });
     }
 

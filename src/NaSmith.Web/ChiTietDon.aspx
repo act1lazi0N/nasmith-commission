@@ -6,6 +6,7 @@
             <a runat="server" href="~/DonCuaToi.aspx">Đơn của tôi</a>
             <h1><asp:Literal ID="lit_tieu_de" runat="server" Mode="Encode" /></h1>
             <p class="order-hint"><%: Ma %> · Gửi lúc <asp:Literal ID="lit_ngay_tao" runat="server" Mode="Encode" /></p>
+            <asp:HyperLink ID="lnk_danh_gia" runat="server" CssClass="button button-secondary" Text="Đánh giá đơn" Visible="false" />
         </header>
         <asp:Panel ID="pnl_thong_bao" runat="server" CssClass="flash flash-success" role="status" Visible="false">
             <asp:Literal ID="lit_thong_bao" runat="server" Mode="Encode" />

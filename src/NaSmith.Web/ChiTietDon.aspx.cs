@@ -70,6 +70,8 @@ public partial class TrangChiTietDon : TrangCatalog
 
         DataRow don = ketQua.Tables[0].Rows[0];
         string trangThai = (string)don["TrangThai"];
+        lnk_danh_gia.Visible = trangThai == "da_giao";
+        lnk_danh_gia.NavigateUrl = HienThiDanhGia.UrlKhach(Ma);
         PhienBan = (int)don["PhienBan"];
         lit_tieu_de.Text = (string)don["TieuDe"];
         lit_ngay_tao.Text = HienThiDon.NgayGio(don["NgayTao"]);
