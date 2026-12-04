@@ -1,4 +1,4 @@
-<%@ Master Language="C#" %>
+<%@ Master Language="C#" CodeFile="Admin.master.cs" Inherits="BoCucQuanTri" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head runat="server">
@@ -12,13 +12,31 @@
         <asp:ScriptManager ID="scr_trang" runat="server" />
         <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
         <div class="container admin-layout">
-            <aside class="card admin-sidebar">
-                <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
-                <nav class="admin-nav" aria-label="Quản trị">
-                    <a runat="server" href="~/Admin/Default.aspx" aria-current="page">Tổng quan</a>
-                </nav>
+            <aside class="admin-sidebar">
+                <a runat="server" class="wordmark" href="~/Admin/Default.aspx">NaSmith</a>
+                <div class="admin-nav-scroll">
+                    <nav class="admin-nav" aria-label="Quản trị">
+                        <a id="nav_tong_quan" runat="server" href="~/Admin/Default.aspx">Tổng quan</a>
+                        <a id="nav_danh_muc" runat="server" href="~/Admin/DanhMuc.aspx">Danh mục</a>
+                        <a id="nav_goi" runat="server" href="~/Admin/Goi.aspx">Gói commission</a>
+                        <a id="nav_don" runat="server" href="~/Admin/Don.aspx">Đơn commission</a>
+                        <a id="nav_danh_gia" runat="server" href="~/Admin/DanhGia.aspx">Đánh giá</a>
+                        <a id="nav_tai_khoan" runat="server" href="~/Admin/TaiKhoan.aspx" visible="false">Tài khoản</a>
+                        <a id="nav_dieu_khoan" runat="server" href="~/Admin/DieuKhoan.aspx" visible="false">Điều khoản</a>
+                        <a id="nav_lien_he" runat="server" href="~/Admin/LienHe.aspx" visible="false">Liên hệ</a>
+                    </nav>
+                    <nav class="admin-nav admin-account-nav" aria-label="Tài khoản">
+                        <a runat="server" href="~/TaiKhoan.aspx">Hồ sơ</a>
+                        <a runat="server" href="~/Default.aspx">Xem website</a>
+                        <a runat="server" href="~/DangXuat.aspx">Đăng xuất</a>
+                    </nav>
+                </div>
+                <div class="admin-identity">
+                    <strong><asp:Literal ID="lit_ten" runat="server" Mode="Encode" /></strong>
+                    <span class="admin-badge admin-badge-muted"><asp:Literal ID="lit_vai_tro" runat="server" Mode="Encode" /></span>
+                </div>
             </aside>
-            <main id="noi-dung" class="card admin-main" tabindex="-1">
+            <main id="noi-dung" class="admin-main" tabindex="-1">
                 <asp:ContentPlaceHolder ID="NoiDung" runat="server" />
             </main>
         </div>

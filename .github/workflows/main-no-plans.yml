@@ -1,10 +1,11 @@
-name: Main branch policy
+name: Release branch policy
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
   push:
-    branches: [main]
+    branches: [main, 'release/**']
+    tags: ['v*', 'release/**']
 
 permissions:
   contents: read
@@ -19,13 +20,26 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Reject development plans on main
+      - name: Reject plans, logs and caches in the release tree
         shell: bash
         run: |
-          plan_files="$(git ls-tree -r --name-only HEAD -- docs/plans)"
-          if [[ -n "$plan_files" ]]; then
-            echo "::error::Development plans must stay on develop. Remove docs/plans from the candidate tree."
-            printf '%s\n' "$plan_files"
+          paths="$(mktemp)"
+          trap 'rm -f -- "$paths"' EXIT
+          git ls-tree -rz --name-only HEAD > "$paths"
+          blocked=()
+          while IFS= read -r -d '' path; do
+            case "/${path,,}" in
+              */plan|*/plans|*/plan/*|*/plans/*|*/.plan/*|*/.plans/*|*/plan.*|*/plans.*|*-plan.*|*_plan.*|*.plan|*.plan.md|\
+              */log/*|*/logs/*|*/.log/*|*/.logs/*|*/log.txt|*-log.txt|*.log|*.log.*|*.binlog|*.ldf|\
+              */cache/*|*/caches/*|*/.cache/*|*/.caches/*|*/_cache/*|*/__pycache__/*|*.cache|*.cache.*|*.userosscache|\
+              */.artifacts/*|*/.vs/*|*/obj/*|*/.gitnexus/*|*/node_modules/*|*/.pytest_cache/*|*/.mypy_cache/*|*/.ruff_cache/*)
+                blocked+=("$path")
+                ;;
+            esac
+          done < "$paths"
+          if (( ${#blocked[@]} > 0 )); then
+            echo "::error::Remove all tracked plans, logs, caches and local artifacts before release."
+            printf '  %q\n' "${blocked[@]}"
             exit 1
           fi
-          echo "No development plans found in the candidate tree."
+          echo "Release tree contains no tracked plans, logs or caches."

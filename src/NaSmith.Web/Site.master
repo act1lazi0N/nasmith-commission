@@ -8,30 +8,39 @@
     <link runat="server" rel="stylesheet" href="~/Content/site.css" />
 </head>
 <body>
-    <form id="form_chinh" runat="server">
-        <asp:ScriptManager ID="scr_trang" runat="server" />
-        <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
-        <header class="site-header">
-            <div class="container site-header-inner">
-                <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
-                <nav class="site-nav" aria-label="Điều hướng chính">
-                    <a id="lnk_trang_chu" runat="server" href="~/Default.aspx">Trang chủ</a>
-                    <a id="lnk_bang_gia" runat="server" href="~/BangGia.aspx">Bảng giá &amp; portfolio</a>
-                </nav>
-            </div>
-        </header>
-        <main id="noi-dung" class="container page-main" tabindex="-1">
-            <asp:Panel ID="pnl_loi" runat="server" CssClass="notice" Visible="false" role="alert">
-                <asp:Literal ID="lit_loi" runat="server" Mode="Encode" />
-            </asp:Panel>
+    <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+    <header class="site-header">
+        <div class="container site-header-inner">
+            <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
+            <nav class="site-nav" aria-label="Điều hướng chính">
+                <a id="lnk_trang_chu" runat="server" href="~/Default.aspx">Trang chủ</a>
+                <a id="lnk_bang_gia" runat="server" href="~/BangGia.aspx">Bảng giá &amp; portfolio</a>
+                <a id="lnk_gio" runat="server" class="nav-cart" href="~/GioCommission.aspx">Giỏ <span class="nav-cart-count">(<asp:Literal ID="lit_so_dong_gio" runat="server" Mode="Encode" />)</span></a>
+                <a id="lnk_don_cua_toi" runat="server" href="~/DonCuaToi.aspx" visible="false">Đơn của tôi</a>
+                <a id="lnk_dang_nhap" runat="server" href="~/DangNhap.aspx">Đăng nhập</a>
+                <a id="lnk_tai_khoan" runat="server" href="~/TaiKhoan.aspx" visible="false">Tài khoản</a>
+                <a id="lnk_quan_tri" runat="server" href="~/Admin/Default.aspx" visible="false">Quản trị</a>
+                <a id="lnk_dang_xuat" runat="server" href="~/DangXuat.aspx" visible="false">Đăng xuất</a>
+            </nav>
+        </div>
+    </header>
+    <main id="noi-dung" class="container page-main" tabindex="-1">
+        <asp:Panel ID="pnl_loi" runat="server" CssClass="notice flash flash-error" Visible="false" role="alert">
+            <asp:Literal ID="lit_loi" runat="server" Mode="Encode" />
+        </asp:Panel>
+        <form id="form_chinh" runat="server">
+            <asp:ScriptManager ID="scr_trang" runat="server" />
             <asp:ContentPlaceHolder ID="NoiDung" runat="server" />
-        </main>
-        <footer class="site-footer">
-            <div class="container">
-                <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
-                <a runat="server" href="~/BangGia.aspx">Xem gói commission</a>
-            </div>
-        </footer>
-    </form>
+        </form>
+        <asp:ContentPlaceHolder ID="NoiDungNgoaiForm" runat="server" />
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
+            <a runat="server" href="~/BangGia.aspx">Xem gói commission</a>
+            <a runat="server" href="~/DieuKhoan.aspx">Điều khoản dịch vụ</a>
+            <a runat="server" href="~/LienHe.aspx">Liên hệ</a>
+        </div>
+    </footer>
 </body>
 </html>

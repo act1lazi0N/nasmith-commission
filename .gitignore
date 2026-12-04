@@ -9,12 +9,23 @@ src/NaSmith.Web/Bin/*.pdb
 src/NaSmith.Web/Bin/*.xml
 src/NaSmith.Web/ConnectionStrings.config
 src/NaSmith.Web/App_Data/
+src/NaSmith.Web/Images/portfolio/tai-len/
 *.mdf
 *.ldf
 *.bak
 .env
 .env.*
 *.log
+*.log.*
+*.cache
+*.cache.*
+logs/
+.cache/
+.caches/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Track development plans deliberately with git add -f on develop.
 /docs/plans/

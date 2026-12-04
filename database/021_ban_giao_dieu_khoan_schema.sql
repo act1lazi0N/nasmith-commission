@@ -1,0 +1,44 @@
+USE [CommissionNaSmith];
+GO
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH(N'dbo.DIEU_KHOAN', N'LanSua') IS NULL
+    ALTER TABLE dbo.DIEU_KHOAN ADD LanSua int NOT NULL CONSTRAINT DF_DIEU_KHOAN_LanSua DEFAULT (1);
+
+IF TYPE_ID(N'dbo.MucDieuKhoan') IS NULL
+    CREATE TYPE dbo.MucDieuKhoan AS TABLE (
+        ThuTu int PRIMARY KEY, TieuDe nvarchar(120) NOT NULL, NoiDung nvarchar(4000) NOT NULL
+    );
+
+IF OBJECT_ID(N'dbo.FILE_BAN_GIAO', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.FILE_BAN_GIAO (
+        Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_FILE_BAN_GIAO PRIMARY KEY,
+        DonId int NOT NULL CONSTRAINT FK_FILE_BAN_GIAO_DON REFERENCES dbo.DON_COMMISSION(Id),
+        TenTep uniqueidentifier NOT NULL CONSTRAINT UQ_FILE_BAN_GIAO_TenTep UNIQUE,
+        TenGoc nvarchar(140) NOT NULL,
+        LoaiNoiDung varchar(10) NOT NULL CONSTRAINT CK_FILE_BAN_GIAO_Loai CHECK (LoaiNoiDung IN ('image/png', 'image/jpeg')),
+        KichThuoc int NOT NULL CONSTRAINT CK_FILE_BAN_GIAO_KichThuoc CHECK (KichThuoc BETWEEN 1 AND 5242880),
+        NguoiTaiId int NOT NULL CONSTRAINT FK_FILE_BAN_GIAO_NGUOI REFERENCES dbo.TAI_KHOAN(Id),
+        NgayTao datetime2(7) NOT NULL CONSTRAINT DF_FILE_BAN_GIAO_NgayTao DEFAULT (SYSUTCDATETIME()),
+        DaGo bit NOT NULL CONSTRAINT DF_FILE_BAN_GIAO_DaGo DEFAULT (0)
+    );
+    CREATE INDEX IX_FILE_BAN_GIAO_Don ON dbo.FILE_BAN_GIAO (DonId, DaGo, Id);
+END;
+
+IF OBJECT_ID(N'dbo.LIEN_HE', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.LIEN_HE (
+        Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_LIEN_HE PRIMARY KEY,
+        MaGui uniqueidentifier NOT NULL CONSTRAINT UQ_LIEN_HE_MaGui UNIQUE,
+        HoTen nvarchar(100) NOT NULL,
+        Email nvarchar(254) NOT NULL,
+        TieuDe nvarchar(120) NOT NULL,
+        NoiDung nvarchar(2000) NOT NULL,
+        NgayTao datetime2(7) NOT NULL CONSTRAINT DF_LIEN_HE_NgayTao DEFAULT (SYSUTCDATETIME()),
+        DocLuc datetime2(7) NULL
+    );
+END;
+COMMIT TRANSACTION;
+GO

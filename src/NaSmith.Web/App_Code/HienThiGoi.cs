@@ -6,6 +6,9 @@ public static class HienThiGoi
 {
     private static readonly CultureInfo TiengViet = CultureInfo.GetCultureInfo("vi-VN");
     private static readonly Regex TepAnh = new Regex(@"\A[a-z0-9-]+\.jpg\z", RegexOptions.CultureInvariant);
+    private static readonly Regex TepTaiLen = new Regex(
+        @"\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg\z",
+        RegexOptions.CultureInvariant);
 
     public static string Gia(object gia)
     {
@@ -21,7 +24,13 @@ public static class HienThiGoi
     public static string Anh(object tenTep)
     {
         string ten = Convert.ToString(tenTep);
+        if (LaAnhTaiLen(ten)) return "~/Images/portfolio/tai-len/" + ten;
         return TepAnh.IsMatch(ten) ? "~/Images/portfolio/" + ten : "";
+    }
+
+    public static bool LaAnhTaiLen(string tenTep)
+    {
+        return tenTep != null && TepTaiLen.IsMatch(tenTep);
     }
 
     public static string ChiTiet(object id)
