@@ -39,6 +39,7 @@
             <a runat="server" class="wordmark" href="~/Default.aspx">NaSmith</a>
             <a runat="server" href="~/BangGia.aspx">Xem gói commission</a>
             <a runat="server" href="~/DieuKhoan.aspx">Điều khoản dịch vụ</a>
+            <a runat="server" href="~/LienHe.aspx">Liên hệ</a>
         </div>
     </footer>
 </body>

@@ -102,4 +102,9 @@ public static class HienThiDon
         return "~/AnhThamChieu.ashx?id=" + Convert.ToInt32(id).ToString(CultureInfo.InvariantCulture)
             + (tienDo ? "&tienDo=1" : "");
     }
+
+    public static string TepBanGiao(object id)
+    {
+        return "~/TaiFile.ashx?id=" + Convert.ToInt32(id).ToString(CultureInfo.InvariantCulture);
+    }
 }

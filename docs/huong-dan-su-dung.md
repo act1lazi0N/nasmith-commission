@@ -57,3 +57,10 @@ Nếu quên mật khẩu demo, chạy lại `database\nap-database.cmd -Demo`. N
 1. Khách mở đơn **Đã giao** và chọn **Đánh giá đơn**. Chọn gói, điền tên hiển thị, chấm từ 1 đến 5 sao và viết nhận xét. Mỗi gói trong đơn được đánh giá một lần. Tên và nhận xét xuất hiện công khai sau khi bài được duyệt.
 2. Staff và admin mở **Quản trị → Đánh giá** để xem hàng chờ. **Duyệt công khai** đưa bài lên trang chủ và chi tiết gói. **Ẩn đánh giá** gỡ bài khỏi hai nơi đó.
 3. Admin có thể nhập phản hồi khách đã đồng ý cho đăng, sửa nội dung đánh giá và xóa mềm. Xem các bài đã xóa bằng bộ lọc **Đã xóa**.
+
+## Phác thảo, bàn giao và liên hệ
+
+1. Khi đơn **Chờ duyệt phác thảo**, khách xem dòng thời gian, chọn **Duyệt phác thảo** hoặc nhập nội dung rồi chọn **Yêu cầu sửa**. Mỗi yêu cầu sử dụng một lượt sửa. Phản hồi xuất hiện trong lịch sử đơn.
+2. Từ bước **Đang hoàn thiện**, staff hoặc admin quản lý tối đa 6 ảnh bàn giao PNG hoặc JPEG, tối đa 5 MB mỗi file. File đã chuẩn hóa được lưu trong `src/NaSmith.Web/App_Data/Uploads/ban-giao/`. Khách tải được khi đơn đến bước thanh toán và đã xác nhận đủ tiền.
+3. Admin dùng **Điều khoản** để biên tập bản nháp. Khi áp dụng một bản mới, bản trước được lưu trữ và đơn cũ giữ nguyên phiên bản điều khoản.
+4. Người xem gửi thư qua **Liên hệ** ở chân trang. Admin mở **Quản trị → Liên hệ** để đọc thông tin người gửi và đánh dấu đã đọc.

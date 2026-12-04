@@ -61,6 +61,7 @@
 
             <section class="admin-section" aria-labelledby="don-trang-thai">
                 <h2 id="don-trang-thai">Trạng thái đơn</h2>
+                <asp:PlaceHolder ID="ph_cho_khach" runat="server" Visible="false"><p>Đang chờ khách duyệt phác thảo hoặc gửi yêu cầu sửa.</p></asp:PlaceHolder>
                 <asp:Panel ID="pnl_chuyen" runat="server" CssClass="admin-order-form" DefaultButton="btn_chuyen">
                     <div class="admin-fields">
                         <div><asp:Label runat="server" AssociatedControlID="ddl_trang_thai" Text="Chuyển sang" />
@@ -112,6 +113,12 @@
                 </ul>
             </section>
 
+            <asp:PlaceHolder ID="ph_ban_giao" runat="server" Visible="false">
+                <section class="admin-section" aria-labelledby="don-ban-giao">
+                    <h2 id="don-ban-giao">File bàn giao</h2>
+                    <asp:HyperLink ID="lnk_ban_giao" runat="server" CssClass="button button-secondary" Text="Quản lý file bàn giao" />
+                </section>
+            </asp:PlaceHolder>
             <section class="admin-section" aria-labelledby="don-tien-do">
                 <div class="admin-order-row">
                     <h2 id="don-tien-do">Cập nhật tiến độ</h2>

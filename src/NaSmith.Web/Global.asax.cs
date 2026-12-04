@@ -65,6 +65,10 @@ public partial class UngDung : HttpApplication
             && (LaTrang(trang, "~/Admin/TaiKhoan.aspx") || LaTrang(trang, "~/Admin/TaiKhoanSua.aspx")
                 || LaTrang(trang, "~/Admin/TaiKhoanXacNhan.aspx")))
             TraLoi(403, "Chỉ quản trị viên được quản lý tài khoản.");
+        if (quanTri && taiKhoan.VaiTro != "admin"
+            && (LaTrang(trang, "~/Admin/DieuKhoan.aspx") || LaTrang(trang, "~/Admin/DieuKhoanSua.aspx")
+                || LaTrang(trang, "~/Admin/LienHe.aspx")))
+            TraLoi(403, "Chỉ quản trị viên có quyền truy cập trang này.");
     }
 
     private static bool LaTrang(string trang, string duongDan)

@@ -145,6 +145,9 @@ public partial class QuanTriDonSua : TrangQuanTriDon
         GanBang(rpt_thanh_toan, duLieu.Tables[6]);
 
         string url = HienThiDon.ChiTietQuanTri(Ma);
+        ph_cho_khach.Visible = !luuTru && trangThai == "cho_duyet_phac_thao";
+        ph_ban_giao.Visible = !luuTru && (trangThai == "dang_hoan_thien" || trangThai == "cho_thanh_toan" || trangThai == "da_giao");
+        lnk_ban_giao.NavigateUrl = "~/Admin/DonBanGiao.aspx?ma=" + Ma;
         lnk_tien_do.NavigateUrl = UrlTienDo(Ma);
         lnk_tien_do.Visible = coTheSua && trangThai != "da_huy" && trangThai != "tu_choi" && trangThai != "da_giao";
         lnk_xoa.NavigateUrl = url + "&xoa=1";
@@ -181,7 +184,6 @@ public partial class QuanTriDonSua : TrangQuanTriDon
                 case "cho_xac_nhan": ThemTrangThai("cho_dat_coc", "tu_choi"); break;
                 case "cho_dat_coc": if ((decimal)Don["TienCoc"] == 0) ThemTrangThai("dang_phac_thao"); break;
                 case "dang_phac_thao": ThemTrangThai("cho_duyet_phac_thao"); break;
-                case "cho_duyet_phac_thao": ThemTrangThai("dang_hoan_thien"); break;
                 case "dang_hoan_thien": ThemTrangThai("cho_thanh_toan"); break;
                 case "cho_thanh_toan": if (ConLai == 0) ThemTrangThai("da_giao"); break;
             }

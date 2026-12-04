@@ -8,6 +8,7 @@ using System.Linq;
 public partial class TrangChiTietDon : TrangCatalog
 {
     private readonly DAO_DON_COMMISSION dao = new DAO_DON_COMMISSION();
+    private readonly DAO_BAN_GIAO banGiao = new DAO_BAN_GIAO();
     protected string Ma { get; private set; }
     protected int PhienBan { get; private set; }
 
@@ -24,10 +25,53 @@ public partial class TrangChiTietDon : TrangCatalog
         {
             int taiKhoanId = XacThucTaiKhoan.HienTai(Context).Id;
             if (Request.HttpMethod == "POST")
-                Huy(taiKhoanId);
+            {
+                string thaoTac = Request.Form["phan_hoi"];
+                if (thaoTac == null) Huy(taiKhoanId);
+                else PhanHoi(taiKhoanId, thaoTac);
+            }
             else
                 HienThi(taiKhoanId);
         });
+    }
+
+    private void PhanHoi(int taiKhoanId, string thaoTac)
+    {
+        int phienBan;
+        string ghiChu = (Request.Form["ghi_chu_phac_thao"] ?? "").Trim();
+        bool duyet = thaoTac == "duyet";
+        if ((!duyet && thaoTac != "sua") || ghiChu.Length > 500 || (!duyet && ghiChu.Length == 0)
+            || !int.TryParse(Request.Form["phien_ban"], NumberStyles.None, CultureInfo.InvariantCulture, out phienBan))
+        {
+            BaoPhanHoi(taiKhoanId, 400, "Nhập yêu cầu sửa từ 1 đến 500 ký tự.");
+            return;
+        }
+        try
+        {
+            banGiao.PhanHoi(taiKhoanId, Ma, phienBan, duyet, ghiChu);
+            ChuyenTrang(HienThiDon.ChiTiet(Ma) + (duyet ? "&tb=da_duyet_phac_thao" : "&tb=da_yeu_cau_sua"));
+        }
+        catch (SqlException ex)
+        {
+            switch (ex.Number)
+            {
+                case 56002: KhongTimThay(); break;
+                case 56003: BaoPhanHoi(taiKhoanId, 409, "Đơn vừa thay đổi. Hãy xem phác thảo và trạng thái mới."); break;
+                case 56004: BaoPhanHoi(taiKhoanId, 409, "Phản hồi chưa hợp lệ hoặc đơn đã hết lượt sửa."); break;
+                default: throw;
+            }
+        }
+    }
+
+    private void BaoPhanHoi(int taiKhoanId, int ma, string noiDung)
+    {
+        HienThi(taiKhoanId);
+        if (!pnl_don.Visible) return;
+        Response.StatusCode = ma;
+        Response.TrySkipIisCustomErrors = true;
+        pnl_thong_bao.Visible = true;
+        pnl_thong_bao.CssClass = "flash flash-error";
+        lit_thong_bao.Text = noiDung;
     }
 
     private void Huy(int taiKhoanId)
@@ -87,6 +131,8 @@ public partial class TrangChiTietDon : TrangCatalog
 
         if (Request.QueryString["tb"] == "da_gui") lit_thong_bao.Text = "Đã gửi yêu cầu commission.";
         if (Request.QueryString["tb"] == "da_huy" && trangThai == "da_huy") lit_thong_bao.Text = "Đã hủy đơn và trả lại slot.";
+        if (Request.QueryString["tb"] == "da_duyet_phac_thao") lit_thong_bao.Text = "Đã duyệt phác thảo.";
+        if (Request.QueryString["tb"] == "da_yeu_cau_sua") lit_thong_bao.Text = "Đã gửi yêu cầu sửa phác thảo.";
         pnl_thong_bao.Visible = lit_thong_bao.Text.Length > 0;
 
         var lichSu = ketQua.Tables[4].Rows.Cast<DataRow>().GroupBy(hang => (string)hang["TrangThaiMoi"])
@@ -100,6 +146,13 @@ public partial class TrangChiTietDon : TrangCatalog
         }
         rpt_buoc.DataSource = HienThiDon.CacBuoc(trangThai, lichSu);
         rpt_buoc.DataBind();
+        var phanHoi = ketQua.Tables[4].DefaultView.Cast<DataRowView>().Where(hang => (bool)hang["CuaKhach"]
+            && (hang["TrangThaiCu"] as string) == "cho_duyet_phac_thao").Reverse().ToArray();
+        ph_lich_su_phac_thao.Visible = phanHoi.Length > 0;
+        rpt_phan_hoi.DataSource = phanHoi;
+        rpt_phan_hoi.DataBind();
+        ph_duyet_phac_thao.Visible = trangThai == "cho_duyet_phac_thao";
+        ph_yeu_cau_sua.Visible = ph_nut_sua.Visible = (int)don["SoLuotSuaCon"] > 0;
 
         pnl_chua_tien_do.Visible = ketQua.Tables[5].Rows.Count == 0;
         rpt_tien_do.Visible = !pnl_chua_tien_do.Visible;
@@ -120,6 +173,16 @@ public partial class TrangChiTietDon : TrangCatalog
         rpt_anh.DataBind();
 
         HienThiThanhToan(don, trangThai);
+        if (trangThai == "cho_thanh_toan" || trangThai == "da_giao")
+        {
+            DataSet duLieu = banGiao.DanhSach(taiKhoanId, Ma, false);
+            ph_ban_giao.Visible = true;
+            ph_file_cho.Visible = duLieu.Tables[1].Rows.Count == 0;
+            lit_file_cho.Text = Equals(duLieu.Tables[0].Rows[0]["DuTien"], true)
+                ? "Chưa có file bàn giao." : "File sẽ mở tải khi đơn được thanh toán đủ.";
+            rpt_file.DataSource = duLieu.Tables[1];
+            rpt_file.DataBind();
+        }
         pnl_don.Visible = true;
     }
 

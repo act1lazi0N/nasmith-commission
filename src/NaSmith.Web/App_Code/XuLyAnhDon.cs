@@ -86,6 +86,16 @@ public static class XuLyAnhDon
         return tep.ContentLength > 0 && tep.ContentLength <= GioiHanByte ? MaHoaLai(tep.InputStream, out loai) : null;
     }
 
+    public static string DuongDanBanGiao(HttpServerUtility server, Guid ma, string loai)
+    {
+        return server.MapPath("~/App_Data/Uploads/ban-giao/" + ma.ToString("D") + DuoiAnh(loai));
+    }
+
+    public static string DuoiAnh(string loai)
+    {
+        return loai == "image/png" ? ".png" : ".jpg";
+    }
+
     public static byte[] DongDauTienDo(Stream tep)
     {
         using (Image goc = Image.FromStream(tep, true, true))

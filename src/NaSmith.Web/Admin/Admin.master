@@ -22,6 +22,8 @@
                         <a id="nav_don" runat="server" href="~/Admin/Don.aspx">Đơn commission</a>
                         <a id="nav_danh_gia" runat="server" href="~/Admin/DanhGia.aspx">Đánh giá</a>
                         <a id="nav_tai_khoan" runat="server" href="~/Admin/TaiKhoan.aspx" visible="false">Tài khoản</a>
+                        <a id="nav_dieu_khoan" runat="server" href="~/Admin/DieuKhoan.aspx" visible="false">Điều khoản</a>
+                        <a id="nav_lien_he" runat="server" href="~/Admin/LienHe.aspx" visible="false">Liên hệ</a>
                     </nav>
                     <nav class="admin-nav admin-account-nav" aria-label="Tài khoản">
                         <a runat="server" href="~/TaiKhoan.aspx">Hồ sơ</a>

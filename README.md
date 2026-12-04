@@ -83,6 +83,15 @@ Các tài khoản bổ sung bên dưới dùng cùng mật khẩu với bảng t
 3. Dùng staff vào **Quản trị → Đánh giá**, lọc **Chờ duyệt** và chọn **Duyệt công khai**. Mở trang chủ hoặc gói của đơn để xem đánh giá, sau đó thử **Ẩn đánh giá**.
 4. Dùng admin thêm hoặc sửa một nhận xét. Thử **Xóa đánh giá** và kiểm tra lại bằng bộ lọc **Đã xóa**.
 
+## Thử bàn giao và điều khoản F09
+
+1. Nạp với `database\nap-database.cmd -Demo`. Mở đơn **Trạm đèn cuối phố** bằng khách demo. Gửi yêu cầu sửa để trừ một lượt. Staff chuyển lại sang **Chờ duyệt phác thảo**, sau đó khách chọn **Duyệt phác thảo**.
+2. Staff mở **Quản lý file bàn giao** trên đơn đang hoàn thiện và tải ảnh PNG hoặc JPEG tối đa 5 MB. Chuyển sang **Chờ thanh toán**. Sau khi admin xác nhận đủ tiền, chủ đơn có thể tải ảnh từ **File bàn giao**.
+3. Admin mở **Điều khoản** để tạo, sửa, xóa bản nháp hoặc xác nhận áp dụng. Mở một đơn cũ để kiểm tra đường dẫn tới phiên bản đã đồng ý.
+4. Gửi thư ở trang **Liên hệ**. Dùng admin mở **Quản trị → Liên hệ** để đọc và đánh dấu đã đọc.
+
+Khi phát hành, kiểm tra **main-no-plans** chạy trên PR, push vào `main` và `release/*`, cũng như tag `v*` hoặc `release/*`. Điều kiện là cây Git phát hành không chứa file plan, log hoặc cache.
+
 ## Phụ thuộc đi kèm
 
 Website nạp DLL trực tiếp từ `src/NaSmith.Web/Bin`. Các phiên bản gói và assembly lần lượt như sau.

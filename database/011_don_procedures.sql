@@ -222,7 +222,9 @@ BEGIN
         FROM dbo.CHI_TIET_TUY_CHON AS t INNER JOIN dbo.CHI_TIET_DON AS c ON c.Id = t.ChiTietId
         WHERE c.DonId = @DonId ORDER BY c.STT, t.TuyChonId;
         SELECT Id, TenGoc FROM dbo.ANH_THAM_CHIEU WHERE DonId = @DonId ORDER BY ThuTu;
-        SELECT TrangThaiCu, TrangThaiMoi, ThoiDiem FROM dbo.LICH_SU_TRANG_THAI
+        SELECT TrangThaiCu, TrangThaiMoi, ThoiDiem, GhiChu,
+            CONVERT(bit, CASE WHEN NguoiDoiId = @TaiKhoanId THEN 1 ELSE 0 END) AS CuaKhach
+        FROM dbo.LICH_SU_TRANG_THAI
         WHERE DonId = @DonId ORDER BY ThoiDiem, Id;
         SELECT Id, TieuDe, GhiChu, CONVERT(bit, CASE WHEN TenTepAnh IS NULL THEN 0 ELSE 1 END) AS CoAnh, ThoiDiem
         FROM dbo.TIEN_DO WHERE DonId = @DonId AND HienThi = 1 AND ThoiDiem <= @XemLuc ORDER BY ThoiDiem DESC, Id DESC;

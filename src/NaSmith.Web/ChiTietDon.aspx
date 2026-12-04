@@ -54,6 +54,56 @@
                         <FooterTemplate></ol></FooterTemplate>
                     </asp:Repeater>
                 </section>
+                <asp:PlaceHolder ID="ph_duyet_phac_thao" runat="server" Visible="false">
+                    <section class="order-section" aria-labelledby="duyet-phac-thao">
+                        <h2 id="duyet-phac-thao">Duyệt phác thảo</h2>
+                        <p>Kiểm tra phác thảo trong dòng thời gian trước khi phản hồi.</p>
+                        <form method="post" class="order-response">
+                            <input type="hidden" name="<%= TruongCsrf %>" value="<%: Session[KhoaCsrf] %>" />
+                            <input type="hidden" name="phien_ban" value="<%: PhienBan %>" />
+                            <asp:PlaceHolder ID="ph_yeu_cau_sua" runat="server">
+                                <div class="order-field">
+                                    <label for="ghi-chu-phac-thao">Yêu cầu chỉnh sửa</label>
+                                    <textarea id="ghi-chu-phac-thao" name="ghi_chu_phac_thao" rows="3" maxlength="500"><%: Request.Form["ghi_chu_phac_thao"] %></textarea>
+                                </div>
+                            </asp:PlaceHolder>
+                            <div class="admin-actions">
+                                <button type="submit" name="phan_hoi" value="duyet" class="button">Duyệt phác thảo</button>
+                                <asp:PlaceHolder ID="ph_nut_sua" runat="server">
+                                    <button type="submit" name="phan_hoi" value="sua" class="button button-secondary">Yêu cầu sửa</button>
+                                </asp:PlaceHolder>
+                            </div>
+                        </form>
+                    </section>
+                </asp:PlaceHolder>
+                <asp:PlaceHolder ID="ph_lich_su_phac_thao" runat="server" Visible="false">
+                    <section class="order-section" aria-labelledby="phan-hoi-phac-thao">
+                        <h2 id="phan-hoi-phac-thao">Phản hồi phác thảo</h2>
+                        <ul class="admin-order-events">
+                            <asp:Repeater ID="rpt_phan_hoi" runat="server" EnableViewState="false">
+                                <ItemTemplate>
+                                    <li><strong><%#: (string)Eval("TrangThaiMoi") == "dang_hoan_thien" ? "Đã duyệt" : "Yêu cầu sửa" %></strong>
+                                        <small><%#: HienThiDon.NgayGio(Eval("ThoiDiem")) %></small>
+                                        <p class="admin-order-note"><%#: Eval("GhiChu") %></p></li>
+                                </ItemTemplate>
+                            </asp:Repeater>
+                        </ul>
+                    </section>
+                </asp:PlaceHolder>
+                <asp:PlaceHolder ID="ph_ban_giao" runat="server" Visible="false">
+                    <section class="order-section" aria-labelledby="tep-ban-giao">
+                        <h2 id="tep-ban-giao">File bàn giao</h2>
+                        <asp:PlaceHolder ID="ph_file_cho" runat="server">
+                            <p><asp:Literal ID="lit_file_cho" runat="server" Mode="Encode" /></p>
+                        </asp:PlaceHolder>
+                        <asp:Repeater ID="rpt_file" runat="server" EnableViewState="false">
+                            <HeaderTemplate><ul class="order-downloads"></HeaderTemplate>
+                            <ItemTemplate><li><asp:HyperLink runat="server" NavigateUrl='<%# HienThiDon.TepBanGiao(Eval("Id")) %>'
+                                Text='<%#: "Tải " + Eval("TenGoc") %>' /></li></ItemTemplate>
+                            <FooterTemplate></ul></FooterTemplate>
+                        </asp:Repeater>
+                    </section>
+                </asp:PlaceHolder>
                 <section class="order-section" aria-labelledby="tac-pham-don">
                     <h2 id="tac-pham-don">Tác phẩm</h2>
                     <asp:Repeater ID="rpt_tac_pham" runat="server" EnableViewState="false">

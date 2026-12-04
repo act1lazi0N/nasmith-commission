@@ -16,6 +16,16 @@ src/NaSmith.Web/Images/portfolio/tai-len/
 .env
 .env.*
 *.log
+*.log.*
+*.cache
+*.cache.*
+logs/
+.cache/
+.caches/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Track development plans deliberately with git add -f on develop.
 /docs/plans/

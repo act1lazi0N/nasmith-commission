@@ -197,7 +197,6 @@ BEGIN
         OR (@TrangThai IN ('cho_xac_nhan', 'cho_dat_coc') AND @TrangThaiMoi = 'da_huy' AND @SoKhoan = 0)
         OR (@TrangThai = 'cho_dat_coc' AND @TrangThaiMoi = 'dang_phac_thao' AND @TienCoc = 0)
         OR (@TrangThai = 'dang_phac_thao' AND @TrangThaiMoi = 'cho_duyet_phac_thao')
-        OR (@TrangThai = 'cho_duyet_phac_thao' AND @TrangThaiMoi = 'dang_hoan_thien')
         OR (@TrangThai = 'dang_hoan_thien' AND @TrangThaiMoi = 'cho_thanh_toan')
         OR (@TrangThai = 'cho_thanh_toan' AND @TrangThaiMoi = 'da_giao' AND @DaTra = @TongTien))
         THROW 56004, N'Không thể chuyển tới trạng thái đã chọn.', 1;
