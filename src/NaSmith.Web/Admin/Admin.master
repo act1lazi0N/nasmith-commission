@@ -7,7 +7,7 @@
     <title></title>
     <link runat="server" rel="stylesheet" href="~/Content/site.css" />
 </head>
-<body>
+<body class="admin-shell">
     <form id="form_quan_tri" runat="server">
         <asp:ScriptManager ID="scr_trang" runat="server" />
         <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
